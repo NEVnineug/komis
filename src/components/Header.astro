@@ -1,0 +1,94 @@
+---
+import Icon from './Icon.astro';
+import { nav } from '../data/nav';
+import { phones, tel, branches, messengers, hours, company } from '../config';
+import { u, cars } from '../lib/util';
+
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const isActive = (href?: string) => !!href && href !== '/' && path.startsWith(href);
+---
+<a class="skip" href="#main">Перейти до змісту</a>
+<div class="topbar">
+  <div class="wrap">
+    <div class="topbar__l">
+      {branches.map((b) => (
+        <a class="topbar__item" href={b.routeUrl} target="_blank" rel="noopener"><Icon name="MapPin" size={15} />{b.city}, {b.address}</a>
+      ))}
+    </div>
+    <div class="topbar__r">
+      <span class="topbar__item"><Icon name="Clock" size={15} />{hours.map((h) => `${h.days} ${h.time}`).join(', ')}</span>
+      <a class="topbar__item" href={`mailto:${company.email}`}><Icon name="Mail" size={15} />{company.email}</a>
+    </div>
+  </div>
+</div>
+<header class="hdr" data-hdr>
+  <div class="wrap">
+    <a class="logo" href={u('/')} aria-label="Komis Auto — на головну">
+      <img src={u('/img/brand/logo.svg')} alt="Komis Auto" width="166" height="26" />
+    </a>
+    <nav class="nav" aria-label="Головне меню">
+      {nav.map((g, gi) => g.items ? (
+        <div class="nav__item" data-dd>
+          <button class="nav__btn" type="button" aria-expanded="false" aria-haspopup="true">{g.label}<Icon name="ChevronDown" size={16} /></button>
+          <div class:list={['mega', { 'mega--wide': g.items.length > 4, 'mega--feature': !!g.feature, 'mega--right': gi >= 3 }]}>
+            <div class="mega__list">
+              {g.items.map((it) => (
+                <a class="mega__link" href={u(it.href)} aria-current={isActive(it.href) ? 'page' : undefined}>
+                  <span class="mega__ic"><Icon name={it.icon || 'ArrowRight'} size={20} /></span>
+                  <span><span class="mega__t">{it.label}</span>{it.desc && <span class="mega__d">{it.desc}</span>}</span>
+                </a>
+              ))}
+            </div>
+            {g.feature && (
+              <a class="mega__feature" href={u(g.feature.href)}>
+                <div><Icon name="Calculator" size={28} /><h4 style="margin-top:14px">{g.feature.title}</h4><p style="margin-top:8px">{g.feature.text}</p></div>
+                <span class="btn btn--sm">{g.feature.cta}<Icon name="ArrowRight" size={16} class="ico--go" /></span>
+              </a>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div class="nav__item"><a class="nav__btn nav__btn--hot" data-count={cars.length} href={u(g.href!)} aria-current={isActive(g.href) ? 'page' : undefined}>{g.label}</a></div>
+      ))}
+    </nav>
+    <div class="hdr__cta">
+      <a class="hdr__phone" href={tel(phones.main)}><b>{phones.main}</b><span>Пн–Сб 9–19, Нд 9–17</span></a>
+      <button class="btn" type="button" data-lead data-lead-form="Замовити дзвінок (шапка)" data-lead-title="Замовити дзвінок">
+        <Icon name="PhoneCall" size={18} />Замовити дзвінок
+      </button>
+      <a class="hdr__call" href={tel(phones.main)} aria-label={`Подзвонити ${phones.main}`}><Icon name="Phone" size={20} /></a>
+      <button class="burger" type="button" aria-label="Відкрити меню" aria-controls="drawer" aria-expanded="false" data-drawer-open><Icon name="Menu" size={22} /></button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" data-drawer aria-hidden="true">
+  <div class="drawer__bg" data-drawer-close></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Меню">
+    <div class="drawer__head">
+      <img src={u('/img/brand/logo.svg')} alt="Komis Auto" width="150" height="24" />
+      <button class="icon-btn" type="button" aria-label="Закрити меню" data-drawer-close><Icon name="X" size={22} /></button>
+    </div>
+    <div class="drawer__body">
+      {nav.map((g) => g.items ? (
+        <details>
+          <summary>{g.label}<Icon name="ChevronDown" size={20} /></summary>
+          <ul>
+            {g.items.map((it) => <li><a href={u(it.href)}>{it.label}{it.desc && <small>{it.desc}</small>}</a></li>)}
+          </ul>
+        </details>
+      ) : (
+        <a class="drawer__link" href={u(g.href!)}>{g.label}<span class="tag tag--red">{cars.length} авто</span></a>
+      ))}
+    </div>
+    <div class="drawer__foot">
+      <a class="btn btn--dark btn--block" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+      <button class="btn btn--block" type="button" data-lead data-lead-form="Замовити дзвінок (мобільне меню)" data-lead-title="Замовити дзвінок">Замовити дзвінок</button>
+      <div class="btn-row" style="justify-content:center">
+        <a class="msg msg--viber" href={messengers.viber}><Icon name="Viber" size={18} />Viber</a>
+        <a class="msg msg--tg" href={messengers.telegram} target="_blank" rel="noopener"><Icon name="Telegram" size={18} />Telegram</a>
+        <a class="msg msg--wa" href={messengers.whatsapp} target="_blank" rel="noopener"><Icon name="WhatsApp" size={18} />WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,364 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CarCard from '../../components/CarCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { cars, u, money } from '../../lib/util';
+
+const uniq = (k: keyof (typeof cars)[number]) => [...new Set(cars.map((c) => c[k]).filter(Boolean) as string[])];
+const brands = uniq('brand').sort((a, b) => a.localeCompare(b));
+const models: Record<string, string[]> = {};
+cars.forEach((c) => { (models[c.brand] ||= []).includes(c.model) || models[c.brand].push(c.model); });
+Object.values(models).forEach((m) => m.sort((a, b) => a.localeCompare(b)));
+const order = (arr: string[], pref: string[]) => pref.filter((p) => arr.includes(p)).concat(arr.filter((a) => !pref.includes(a)));
+const fuels = order(uniq('fuel'), ['Бензин', 'Дизель', 'Газ / Бензин', 'Гібрид', 'Електро']);
+const bodies = order(uniq('body'), ['Седан', 'Позашляховик / Кросовер', 'Універсал', 'Хетчбек', 'Мінівен', 'Ліфтбек', 'Купе', 'Тягач']);
+const gears = uniq('gearbox');
+const drives = order(uniq('drive'), ['Передній', 'Задній', 'Повний']);
+const years = [...new Set(cars.map((c) => c.year).filter(Boolean) as number[])].sort((a, b) => b - a);
+const mileages = [50, 100, 150, 200, 250, 300];
+const prices = [3000, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 40000];
+const cnt = (k: string, v: string) => cars.filter((c) => (c as any)[k] === v).length;
+---
+<Base
+  title={`Каталог авто в наявності — ${cars.length} вживаних авто в Хмельницькому та Вінниці`}
+  description={`Вживані авто з Європи, США та України в наявності: ${cars.length} автомобілів у салонах Komis Auto у Хмельницькому та Вінниці. Фільтри за маркою, ціною, роком. Кредит і лізинг.`}
+>
+  <section class="cat-head">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Авто в наявності' }]} />
+      <div class="cat-head__row">
+        <div>
+          <h1>Авто в наявності</h1>
+          <p class="lead" style="margin-top:12px">Перевірені вживані авто з Європи, США та України на майданчиках у Хмельницькому та Вінниці. Будь-яке авто — у кредит, лізинг або з обміном Trade-In.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Автосалон" data-city-seg>
+          <button type="button" aria-pressed="true" data-v="">Усі салони</button>
+          <button type="button" aria-pressed="false" data-v="Хмельницький">Хмельницький · {cnt('city', 'Хмельницький')}</button>
+          <button type="button" aria-pressed="false" data-v="Вінниця">Вінниця · {cnt('city', 'Вінниця')}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:28px">
+    <div class="wrap cat">
+      <aside class="flt" id="filters" data-flt aria-label="Фільтри">
+        <div class="flt__head">
+          <h2>Фільтри</h2>
+          <button class="icon-btn flt__x" type="button" data-flt-close aria-label="Закрити фільтри"><Icon name="X" size={22} /></button>
+        </div>
+        <form class="flt__body" data-flt-form>
+          <fieldset class="flt__g">
+            <legend>Пригнано з</legend>
+            <div class="chips">
+              {['Європа', 'США', 'Україна'].map((o) => <label class="chip"><input type="checkbox" name="origin" value={o} /><span>{o} <em>{cnt('origin', o)}</em></span></label>)}
+            </div>
+            <label class="switch"><input type="checkbox" name="sale" value="1" /><span>Тільки зі знижкою <em>{cars.filter((c) => c.oldPrice).length}</em></span></label>
+          </fieldset>
+          <fieldset class="flt__g">
+            <legend>Марка та модель</legend>
+            <select class="select" name="brand" aria-label="Марка"><option value="">Усі марки</option>{brands.map((b) => <option value={b}>{b} ({cnt('brand', b)})</option>)}</select>
+            <select class="select" name="model" aria-label="Модель" disabled data-models={JSON.stringify(models)}><option value="">Усі моделі</option></select>
+          </fieldset>
+          <fieldset class="flt__g">
+            <legend>Ціна, $</legend>
+            <div class="flt__2">
+              <select class="select" name="priceMin" aria-label="Ціна від"><option value="">від</option>{prices.map((p) => <option value={p}>{money(p)}</option>)}</select>
+              <select class="select" name="priceMax" aria-label="Ціна до"><option value="">до</option>{prices.map((p) => <option value={p}>{money(p)}</option>)}</select>
+            </div>
+          </fieldset>
+          <fieldset class="flt__g">
+            <legend>Рік випуску</legend>
+            <div class="flt__2">
+              <select class="select" name="yearMin" aria-label="Рік від"><option value="">від</option>{[...years].reverse().map((y) => <option>{y}</option>)}</select>
+              <select class="select" name="yearMax" aria-label="Рік до"><option value="">до</option>{years.map((y) => <option>{y}</option>)}</select>
+            </div>
+          </fieldset>
+          <fieldset class="flt__g">
+            <legend>Пробіг до</legend>
+            <select class="select" name="mileageMax" aria-label="Пробіг до"><option value="">Будь-який</option>{mileages.map((m) => <option value={m * 1000}>{m} тис. км</option>)}</select>
+          </fieldset>
+          <fieldset class="flt__g"><legend>Паливо</legend><div class="chips">{fuels.map((o) => <label class="chip"><input type="checkbox" name="fuel" value={o} /><span>{o}</span></label>)}</div></fieldset>
+          <fieldset class="flt__g"><legend>Тип кузова</legend><div class="chips">{bodies.map((o) => <label class="chip"><input type="checkbox" name="body" value={o} /><span>{o}</span></label>)}</div></fieldset>
+          <fieldset class="flt__g"><legend>Коробка передач</legend><div class="chips">{gears.map((o) => <label class="chip"><input type="checkbox" name="gearbox" value={o} /><span>{o}</span></label>)}</div></fieldset>
+          <fieldset class="flt__g"><legend>Привід</legend><div class="chips">{drives.map((o) => <label class="chip"><input type="checkbox" name="drive" value={o} /><span>{o}</span></label>)}</div></fieldset>
+        </form>
+        <div class="flt__foot">
+          <button class="btn btn--ghost" type="button" data-flt-reset><Icon name="RotateCcw" size={16} />Скинути</button>
+          <button class="btn flt__apply" type="button" data-flt-close>Показати <span data-count-btn>{cars.length}</span> авто</button>
+        </div>
+      </aside>
+
+      <div class="res">
+        <div class="res__bar">
+          <p class="res__count" aria-live="polite"><b data-count>{cars.length}</b> <span data-count-word>авто</span></p>
+          <div class="res__tools">
+            <button class="btn btn--ghost btn--sm res__flt-btn" type="button" data-flt-open aria-controls="filters"><Icon name="SlidersHorizontal" size={16} />Фільтри <span class="tag tag--red" data-flt-n hidden></span></button>
+            <label class="res__sort"><span class="sr-only">Сортування</span>
+              <select class="select" data-sort>
+                <option value="new">Спочатку нові надходження</option>
+                <option value="price-asc">Спочатку дешевші</option>
+                <option value="price-desc">Спочатку дорожчі</option>
+                <option value="year-desc">Новіші за роком</option>
+                <option value="mileage-asc">Менший пробіг</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="res__chips" data-active-chips></div>
+
+        <div class="cars" style="--cols:3" data-grid>
+          {cars.map((c, i) => <CarCard car={c} eager={i < 3} />)}
+        </div>
+
+        <div class="res__more">
+          <button class="btn btn--dark btn--lg" type="button" data-more>Показати ще</button>
+          <p class="muted" data-shown></p>
+        </div>
+
+        <div class="res__empty" data-empty hidden>
+          <div class="lead-card" style="box-shadow:none;border:1px solid var(--line)" data-lead-context="Каталог: не знайшли авто">
+            <h3>Такого авто зараз немає в наявності</h3>
+            <p class="lead-card__sub">Пригонимо під замовлення з Європи чи США або повідомимо, щойно схоже авто з’явиться на майданчику.</p>
+            <LeadForm form="Каталог: підбір під замовлення" button="Підібрати авто" extras={[{ name: 'wish', label: 'Яке авто шукаєте', type: 'text', placeholder: 'Марка, модель, бюджет' }]} />
+            <button class="link" type="button" data-flt-reset style="margin-top:16px;background:none;border-top:0;border-left:0;border-right:0">Скинути фільтри</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--tight band--gray">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Не знайшли своє авто?</span>
+        <h2>Пригонимо під ваш бюджет з Європи чи США</h2>
+        <p class="lead">Якщо вас не влаштовує авто в наявності, ми офіційно підберемо на аукціонах авто під ваші параметри і вартість, доставимо й документально супроводимо на всіх етапах.</p>
+        <div class="btn-row">
+          <a class="btn" href={u('/from-eu/')}>Авто з Європи<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--ghost" href={u('/from-usa/')}>Авто з США</a>
+        </div>
+      </div>
+      <div class="lead-card" data-reveal>
+        <h3>Підбір під замовлення</h3>
+        <p class="lead-card__sub">Безкоштовна консультація та розрахунок вартості під ключ.</p>
+        <LeadForm form="Каталог: підбір під замовлення (банер)" button="Отримати розрахунок" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .cat-head { background: var(--bg-2); padding: 20px 0 28px; }
+  .cat-head__row { display: flex; justify-content: space-between; align-items: end; gap: 20px 40px; flex-wrap: wrap; margin-top: 18px; }
+  .cat-head h1 { font-size: clamp(32px, 4vw, 52px); }
+  .cat-head .seg { background: #fff; }
+  .cat { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
+  .flt { position: sticky; top: calc(var(--header-h) + 16px); max-height: calc(100vh - var(--header-h) - 32px); display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-l); background: #fff; }
+  .flt__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 6px; }
+  .flt__head h2 { font-size: 19px; }
+  .flt__x { display: none; }
+  .flt__body { overflow-y: auto; padding: 0 18px 8px; overscroll-behavior: contain; scrollbar-width: thin; }
+  .flt__g { border: 0; padding: 14px 0; margin: 0; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+  .flt__g:last-child { border-bottom: 0; }
+  .flt__g legend { font: 700 14px/1.2 var(--body); padding: 0; margin-bottom: 10px; float: left; width: 100%; }
+  .flt__2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .flt .select { min-height: 44px; padding-block: 8px; font-size: 15px; }
+  .flt__foot { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+  .flt__foot .btn { min-height: 44px; font-size: 14.5px; }
+  .flt__apply { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .chip span { display: inline-flex; gap: 6px; align-items: center; padding: 8px 12px; border-radius: 99px; border: 1.5px solid var(--line-2); font-size: 14px; font-weight: 550; transition: background .15s, border-color .15s, color .15s; }
+  .chip span em, .switch em { font-style: normal; color: var(--muted-2); font-size: 12.5px; }
+  .chip:hover span { border-color: var(--ink); }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:checked + span em { color: #bdbdc4; }
+  .chip input:focus-visible + span { outline: 3px solid rgba(221, 24, 17, .45); outline-offset: 2px; }
+  .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14.5px; font-weight: 550; }
+  .switch input { appearance: none; width: 40px; height: 24px; border-radius: 99px; background: var(--line-2); position: relative; cursor: pointer; transition: background .2s; flex: none; margin: 0; }
+  .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); box-shadow: var(--shadow-1); }
+  .switch input:checked { background: var(--red); }
+  .switch input:checked::after { transform: translateX(16px); }
+  .res__bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .res__count { font-size: 16px; color: var(--muted); }
+  .res__count b { font: 800 22px/1 var(--display); color: var(--ink); }
+  .res__tools { display: flex; gap: 8px; align-items: center; }
+  .res__sort .select { min-height: 42px; padding-block: 8px; font-size: 14.5px; width: auto; }
+  .res__flt-btn { display: none; }
+  .res__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .res__chips:empty { display: none; }
+  .res__chips button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: var(--red-50); color: var(--red-700); padding: 7px 10px 7px 12px; border-radius: 99px; font: 600 13.5px/1 var(--body); }
+  .res__chips button:hover { background: var(--red-100); }
+  .res__more { text-align: center; margin-top: 32px; display: grid; gap: 10px; justify-items: center; }
+  .car[hidden] { display: none; }
+  @media (max-width: 1024px) {
+    .cat { grid-template-columns: minmax(0, 1fr); }
+    .res__flt-btn { display: inline-flex; }
+    .flt { position: fixed; inset: 0; z-index: 85; max-height: none; border-radius: 0; border: 0; transform: translateY(100%); transition: transform .3s var(--ease); visibility: hidden; }
+    .flt.is-open { transform: none; visibility: visible; }
+    .flt__x { display: grid; }
+    .flt__apply { display: inline-flex; }
+    .flt__foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 640px) {
+    .cat-head .seg { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .cat-head .seg button { flex: 1 0 auto; white-space: nowrap; }
+    .res__tools { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+    .res__sort .select { width: 100%; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-flt-form]')!;
+  const grid = document.querySelector<HTMLElement>('[data-grid]')!;
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-car]'));
+  const original = cards.slice();
+  const modelSel = form.querySelector<HTMLSelectElement>('[name=model]')!;
+  const models: Record<string, string[]> = JSON.parse(modelSel.dataset.models!);
+  const sortSel = document.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const citySeg = document.querySelector<HTMLElement>('[data-city-seg]')!;
+  const moreBtn = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  const shown = document.querySelector<HTMLElement>('[data-shown]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const countEls = document.querySelectorAll('.res [data-count], [data-count-btn]');
+  const fltN = document.querySelector<HTMLElement>('[data-flt-n]')!;
+  const chipsBox = document.querySelector<HTMLElement>('[data-active-chips]')!;
+  const flt = document.querySelector<HTMLElement>('[data-flt]')!;
+  const PAGE = 24;
+  let limit = PAGE;
+  let city = '';
+
+  const LABELS: Record<string, string> = { priceMin: 'від $', priceMax: 'до $', yearMin: 'від ', yearMax: 'до ', mileageMax: 'пробіг до ' };
+  const MULTI = ['origin', 'fuel', 'body', 'gearbox', 'drive'];
+
+  function fillModels(brand: string, keep = '') {
+    modelSel.innerHTML = '<option value="">Усі моделі</option>' + (models[brand] || []).map((m) => `<option value="${m.replace(/"/g, '&quot;')}">${m.replace(/</g, '&lt;')}</option>`).join('');
+    modelSel.disabled = !brand;
+    modelSel.value = keep;
+  }
+
+  function state() {
+    const fd = new FormData(form);
+    const s: Record<string, string[]> = {};
+    fd.forEach((v, k) => { if (v !== '') (s[k] ||= []).push(String(v)); });
+    if (city) s.city = [city];
+    return s;
+  }
+
+  function matches(el: HTMLElement, s: Record<string, string[]>) {
+    const d = el.dataset;
+    const n = (k: string) => Number(d[k]);
+    for (const k of MULTI) if (s[k] && !s[k].includes(d[k] || '')) return false;
+    if (s.sale && !d.sale) return false;
+    if (s.brand && d.brand !== s.brand[0]) return false;
+    if (s.model && d.model !== s.model[0]) return false;
+    if (s.city && d.city !== s.city[0]) return false;
+    if (s.priceMin && n('price') < +s.priceMin[0]) return false;
+    if (s.priceMax && n('price') > +s.priceMax[0]) return false;
+    if (s.yearMin && (!d.year || n('year') < +s.yearMin[0])) return false;
+    if (s.yearMax && (!d.year || n('year') > +s.yearMax[0])) return false;
+    if (s.mileageMax && (d.mileage === '' || n('mileage') > +s.mileageMax[0])) return false;
+    return true;
+  }
+
+  function sortCards(list: HTMLElement[]) {
+    const v = sortSel.value;
+    const by = (k: string, dir: number) => (a: HTMLElement, b: HTMLElement) => ((Number(a.dataset[k]) || 0) - (Number(b.dataset[k]) || 0)) * dir;
+    if (v === 'new') return original.filter((c) => list.includes(c));
+    const fn = v === 'price-asc' ? by('price', 1) : v === 'price-desc' ? by('price', -1) : v === 'year-desc' ? by('year', -1) : by('mileage', 1);
+    return list.slice().sort(fn);
+  }
+
+  const word = (n: number) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? 'автомобіль' : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? 'автомобілі' : 'автомобілів'; };
+
+  function render(push = true) {
+    const s = state();
+    const hit = cards.filter((c) => matches(c, s));
+    const sorted = sortCards(hit);
+    const frag = document.createDocumentFragment();
+    sorted.forEach((c, i) => { c.hidden = i >= limit; frag.append(c); });
+    cards.filter((c) => !hit.includes(c)).forEach((c) => { c.hidden = true; frag.append(c); });
+    grid.append(frag);
+    countEls.forEach((e) => (e.textContent = String(hit.length)));
+    document.querySelector('[data-count-word]')!.textContent = word(hit.length);
+    moreBtn.hidden = hit.length <= limit;
+    moreBtn.textContent = `Показати ще ${Math.min(PAGE, hit.length - limit)}`;
+    shown.textContent = hit.length > limit ? `Показано ${limit} з ${hit.length}` : '';
+    empty.hidden = hit.length > 0;
+    // active chips
+    const chips: string[] = [];
+    Object.entries(s).forEach(([k, vals]) => {
+      if (k === 'city') return;
+      vals.forEach((v) => {
+        const label = k === 'sale' ? 'Зі знижкою' : k === 'mileageMax' ? `пробіг до ${Number(v) / 1000} тис. км` : LABELS[k] ? LABELS[k] + Number(v).toLocaleString('uk-UA') : v;
+        chips.push(`<button type="button" data-rm="${k}" data-v="${v.replace(/"/g, '&quot;')}">${label.replace(/</g, '&lt;')}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`);
+      });
+    });
+    chipsBox.innerHTML = chips.join('');
+    const n = chips.length;
+    fltN.hidden = !n; fltN.textContent = String(n);
+    if (push) {
+      const q = new URLSearchParams();
+      Object.entries(s).forEach(([k, v]) => q.set(k, v.join(',')));
+      if (sortSel.value !== 'new') q.set('sort', sortSel.value);
+      const qs = q.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    }
+  }
+
+  function fromUrl() {
+    const q = new URLSearchParams(location.search);
+    q.forEach((v, k) => {
+      if (k === 'city') { city = v; return; }
+      if (k === 'sort') { sortSel.value = v; return; }
+      const vals = v.split(',');
+      if (MULTI.includes(k) || k === 'sale') {
+        form.querySelectorAll<HTMLInputElement>(`[name="${k}"]`).forEach((i) => (i.checked = vals.includes(i.value)));
+      } else if (k !== 'model') {
+        const el = form.elements.namedItem(k) as HTMLSelectElement | null;
+        if (el) {
+          if (!Array.from(el.options).some((o) => o.value === v)) { const o = new Option(k.startsWith('price') ? '$' + Number(v).toLocaleString('uk-UA') : v, v); el.add(o); }
+          el.value = v;
+        }
+      }
+    });
+    const b = (form.elements.namedItem('brand') as HTMLSelectElement).value;
+    if (b) fillModels(b, q.get('model') || '');
+    citySeg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === city)));
+  }
+
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLSelectElement;
+    if (t.name === 'brand') fillModels(t.value);
+    limit = PAGE; render();
+  });
+  sortSel.addEventListener('change', () => render());
+  citySeg.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('button'); if (!b) return;
+    city = b.dataset.v || '';
+    citySeg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    limit = PAGE; render();
+  });
+  moreBtn.addEventListener('click', () => { limit += PAGE; render(false); });
+  document.querySelectorAll('[data-flt-reset]').forEach((b) => b.addEventListener('click', () => {
+    form.reset(); fillModels(''); city = '';
+    citySeg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(!x.dataset.v)));
+    limit = PAGE; render();
+  }));
+  chipsBox.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-rm]'); if (!b) return;
+    const { rm, v } = b.dataset;
+    if (MULTI.includes(rm!) || rm === 'sale') form.querySelectorAll<HTMLInputElement>(`[name="${rm}"]`).forEach((i) => { if (i.value === v) i.checked = false; });
+    else { (form.elements.namedItem(rm!) as HTMLSelectElement).value = ''; if (rm === 'brand') fillModels(''); }
+    limit = PAGE; render();
+  });
+  document.querySelector('[data-flt-open]')?.addEventListener('click', () => { flt.classList.add('is-open'); document.documentElement.style.overflow = 'hidden'; });
+  document.querySelectorAll('[data-flt-close]').forEach((b) => b.addEventListener('click', () => { flt.classList.remove('is-open'); document.documentElement.style.overflow = ''; }));
+
+  fromUrl();
+  render(false);
+</script>

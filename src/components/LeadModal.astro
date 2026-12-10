@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import LeadForm from './LeadForm.astro';
+---
+<div class="modal" id="lead-modal" data-modal aria-hidden="true">
+  <div class="modal__bg" data-modal-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="lead-modal-t">
+    <button class="icon-btn modal__x" type="button" aria-label="Закрити" data-modal-close><Icon name="X" size={22} /></button>
+    <h3 id="lead-modal-t" data-modal-title style="font-size:24px;padding-right:44px">Замовити дзвінок</h3>
+    <p class="muted" data-modal-sub style="margin-top:8px">Залиште номер — менеджер передзвонить і відповість на всі питання.</p>
+    <div class="modal__car" data-modal-car hidden>
+      <img alt="" width="84" height="60" data-modal-car-img />
+      <div><b data-modal-car-name></b><div class="muted" style="font-size:14px" data-modal-car-meta></div></div>
+    </div>
+    <div style="margin-top:4px">
+      <LeadForm form="Модальне вікно" button="Надіслати заявку" />
+    </div>
+  </div>
+</div>

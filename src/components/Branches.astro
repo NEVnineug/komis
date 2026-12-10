@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { branches, hours, tel } from '../config';
+interface Props { title?: string; gray?: boolean; showHead?: boolean }
+const { title = 'Приїжджайте в наші автосалони', gray = false, showHead = true } = Astro.props;
+---
+<section class:list={['band', { 'band--gray': gray }]} id="branches">
+  <div class="wrap">
+    {showHead && <div class="sh"><div class="sh__txt"><span class="kicker">Контакти</span><h2>{title}</h2><p class="lead">Два майданчики з авто в наявності. Огляд, тест-драйв та оформлення — на місці.</p></div></div>}
+    <div class="branches">
+      {branches.map((b) => (
+        <article class="branch" data-reveal>
+          <div class="branch__map">
+            <button class="btn btn--light" type="button" data-map={b.embed} data-title={`Мапа: Komis Auto ${b.city}`}><Icon name="Map" size={18} />Показати на мапі</button>
+          </div>
+          <div class="branch__b">
+            <h3>{b.city}</h3>
+            <div class="branch__rows">
+              <div class="branch__row"><Icon name="MapPin" size={20} /><div><b>{b.address}</b><div class="muted" style="font-size:14.5px">{b.note}, {b.postal}</div></div></div>
+              <div class="branch__row"><Icon name="Phone" size={20} /><div>{b.phones.map((p) => <div><a href={tel(p)}>{p}</a></div>)}</div></div>
+              <div class="branch__row"><Icon name="Clock" size={20} /><div>{hours.map((h) => <div>{h.days}: {h.time}</div>)}</div></div>
+            </div>
+            <div class="btn-row">
+              <a class="btn btn--dark" href={b.routeUrl} target="_blank" rel="noopener"><Icon name="Navigation" size={18} />Прокласти маршрут</a>
+              <a class="btn btn--ghost" href={tel(b.phones[0])}><Icon name="Phone" size={18} />Подзвонити</a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

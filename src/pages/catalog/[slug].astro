@@ -1,0 +1,373 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CarCard from '../../components/CarCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { cars, u, money, km, num, originLabel, originDot, carTitle, type Car } from '../../lib/util';
+import { branches, tel, messengers, hours } from '../../config';
+
+export function getStaticPaths() {
+  return cars.map((car) => ({ params: { slug: car.slug }, props: { car } }));
+}
+const { car: c } = Astro.props as { car: Car };
+const title = carTitle(c);
+const branch = branches.find((b) => b.city === c.city) ?? branches[0];
+const gallery = c.gallery.length ? c.gallery : [c.img];
+const specs = [
+  ['Рік випуску', c.year && `${c.year}`],
+  ['Пробіг', c.mileage != null && (c.mileage ? `${num(c.mileage)} км` : 'без пробігу')],
+  ['Двигун', [c.engine && `${c.engine} л`, c.fuel].filter(Boolean).join(', ')],
+  ['Коробка передач', c.gearbox],
+  ['Привід', c.drive],
+  ['Тип кузова', c.body],
+  ['Пригнано з', c.origin && (c.origin === 'Україна' ? 'Україна (авто з українського ринку)' : c.origin)],
+  ['Місто', c.city && `${c.city}, ${branch.address}`],
+].filter(([, v]) => v) as [string, string][];
+const carLabel = c.name + (c.year ? `, ${c.year}` : '');
+const leadImg = u(`/img/cars/${c.slug}.webp`);
+const leadMeta = `${money(c.price)} · ${c.city ?? ''}`;
+const similar = cars
+  .filter((x) => x.slug !== c.slug)
+  .map((x) => ({ x, s: (x.brand === c.brand ? 3 : 0) + (x.body === c.body ? 2 : 0) + (Math.abs(x.price - c.price) / Math.max(c.price, 1) < 0.25 ? 2 : 0) }))
+  .sort((a, b) => b.s - a.s)
+  .slice(0, 4)
+  .map((o) => o.x);
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Car',
+  name: title,
+  brand: { '@type': 'Brand', name: c.brand },
+  model: c.model,
+  ...(c.year && { vehicleModelDate: String(c.year) }),
+  ...(c.mileage != null && { mileageFromOdometer: { '@type': 'QuantitativeValue', value: c.mileage, unitCode: 'KMT' } }),
+  ...(c.fuel && { fuelType: c.fuel }),
+  ...(c.gearbox && { vehicleTransmission: c.gearbox }),
+  ...(c.body && { bodyType: c.body }),
+  ...(c.vin && { vehicleIdentificationNumber: c.vin }),
+  itemCondition: 'https://schema.org/UsedCondition',
+  image: gallery.slice(0, 5),
+  offers: { '@type': 'Offer', price: c.price, priceCurrency: 'USD', availability: 'https://schema.org/InStock', seller: { '@type': 'AutoDealer', name: 'Komis Auto' } },
+};
+const descr = `${title} у Komis Auto (${c.city}): ${[c.mileage != null && km(c.mileage), c.engine && c.engine + ' л', c.fuel, c.gearbox].filter(Boolean).join(', ')}. Ціна ${money(c.price)}${c.lease ? `, лізинг від $${c.lease}/міс` : ''}. Кредит, Trade-In, огляд на майданчику.`;
+---
+<Base title={`${title} — ${money(c.price)}, ${c.city}`} description={descr} image={c.img} jsonld={jsonld}>
+  <div class="wrap" style="padding-top:18px">
+    <Breadcrumbs items={[{ href: u('/catalog/'), label: 'Авто в наявності' }, { href: u(`/catalog/?brand=${encodeURIComponent(c.brand)}`), label: c.brand }, { label: title }]} />
+  </div>
+
+  <section class="pd wrap">
+    <div class="pd__gal" data-gal>
+      <div class="gal">
+        <div class="gal__track" data-gal-track tabindex="0" aria-label={`Фото ${title}`}>
+          {gallery.map((src, i) => (
+            <figure class="gal__slide">
+              <img src={src} alt={`${title} — фото ${i + 1} з ${gallery.length}`} referrerpolicy="no-referrer" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} decoding="async" width="1200" height="900" />
+            </figure>
+          ))}
+        </div>
+        <div class="gal__badges">
+          {c.oldPrice && <span class="tag tag--red">Знижка {money(c.oldPrice - c.price)}</span>}
+          {c.origin && <span class="tag"><span class={`dot ${originDot[c.origin]}`}></span>{originLabel[c.origin]}</span>}
+        </div>
+        <button class="gal__nav gal__nav--prev" type="button" data-gal-prev aria-label="Попереднє фото"><Icon name="ChevronLeft" size={24} /></button>
+        <button class="gal__nav gal__nav--next" type="button" data-gal-next aria-label="Наступне фото"><Icon name="ChevronRight" size={24} /></button>
+        <button class="gal__full" type="button" data-gal-full aria-label="На весь екран"><Icon name="Maximize2" size={18} /></button>
+        <span class="gal__count"><Icon name="Camera" size={15} /><b data-gal-i>1</b>/{gallery.length}</span>
+      </div>
+      <div class="gal__thumbs" data-gal-thumbs>
+        {gallery.map((src, i) => (
+          <button type="button" aria-label={`Фото ${i + 1}`} aria-current={i === 0 ? 'true' : undefined} data-i={i}>
+            <img src={src} alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" width="120" height="90" />
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <aside class="pd__buy">
+      <div class="pd__card">
+        <div class="pd__tags">
+          {c.city && <span class="tag"><Icon name="MapPin" size={14} />{c.city}</span>}
+          <span class="tag tag--soft-red"><span class="dot" style="color:#1a9a4b"></span>В наявності</span>
+        </div>
+        <h1 class="pd__title">{c.name}{c.year && <span>{c.year}</span>}</h1>
+        <p class="pd__line">{[c.mileage != null && km(c.mileage), c.engine && `${c.engine} л`, c.fuel, c.gearbox, c.drive && `${c.drive.toLowerCase()} привід`].filter(Boolean).join(' · ')}</p>
+        <div class="pd__price">
+          <div class:list={['price', 'price--xl', { 'price--sale': c.oldPrice }]}>{c.oldPrice && <s>{money(c.oldPrice)}</s>}{money(c.price)}</div>
+          {c.lease && (
+            <button class="pd__lease" type="button" data-lead data-lead-form="Авто: лізинг" data-lead-title="Розрахувати лізинг" data-lead-sub={`Орієнтовний платіж від $${c.lease}/міс. Менеджер підбере аванс і строк під вас.`} data-lead-car={carLabel} data-lead-img={leadImg} data-lead-meta={`${money(c.price)} · лізинг від $${c.lease}/міс`} data-lead-btn="Отримати розрахунок">
+              <span>Лізинг</span><b>від ${c.lease}/міс</b><Icon name="ChevronRight" size={16} />
+            </button>
+          )}
+        </div>
+        <div class="pd__cta">
+          <button class="btn btn--lg btn--block" type="button" data-lead data-lead-form="Авто: запис на огляд" data-lead-title="Записатися на огляд" data-lead-sub="Залиште номер — підтвердимо наявність авто та узгодимо зручний час огляду." data-lead-car={carLabel} data-lead-img={leadImg} data-lead-meta={leadMeta} data-lead-btn="Записатися на огляд"><Icon name="CalendarCheck" size={20} />Записатися на огляд</button>
+          <div class="pd__cta2">
+            <button class="btn btn--ghost" type="button" data-lead data-lead-form="Авто: кредит" data-lead-title="Купити в кредит" data-lead-sub="Кредит від 19% річних у гривні, до 5 років, без обов’язкового КАСКО. Менеджер розрахує платіж." data-lead-car={carLabel} data-lead-img={leadImg} data-lead-meta={leadMeta} data-lead-btn="Розрахувати кредит"><Icon name="Landmark" size={18} />У кредит</button>
+            <button class="btn btn--ghost" type="button" data-lead data-lead-form="Авто: Trade-In" data-lead-title="Обміняти своє авто" data-lead-sub="Оцінимо ваше авто і зарахуємо його вартість у покупку." data-lead-car={carLabel} data-lead-img={leadImg} data-lead-meta={leadMeta} data-lead-btn="Оцінити моє авто"><Icon name="Repeat" size={18} />Trade-In</button>
+          </div>
+        </div>
+        <div class="pd__contact">
+          <a class="pd__phone" href={tel(branch.phones[0])}><Icon name="Phone" size={18} /><span><b>{branch.phones[0]}</b><small>Автосалон {branch.city} · {hours[0].days} {hours[0].time}</small></span></a>
+          <div class="pd__msg">
+            <a class="msg msg--viber" href={messengers.viber} aria-label="Написати у Viber"><Icon name="Viber" size={20} /></a>
+            <a class="msg msg--tg" href={messengers.telegram} target="_blank" rel="noopener" aria-label="Написати в Telegram"><Icon name="Telegram" size={20} /></a>
+          </div>
+        </div>
+      </div>
+      <a class="pd__promo" href={u('/leasing/#promo')}>
+        <span class="pd__promo-k">Акція</span>
+        <span><b>Лізинг з 4 безкоштовними ТО</b><small>Automoney та Автотитул — умови акції</small></span>
+        <Icon name="ArrowRight" size={18} />
+      </a>
+    </aside>
+
+    <div class="pd__info">
+      <section class="pd__sec">
+        <h2>Характеристики</h2>
+        <dl class="spec">
+          {specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          {c.vin && <div><dt>VIN-код</dt><dd><code>{c.vin}</code> <button class="pd__copy" type="button" data-copy={c.vin} aria-label="Скопіювати VIN"><Icon name="Copy" size={15} /></button></dd></div>}
+        </dl>
+        {c.vin && <p class="muted" style="font-size:14px;margin-top:12px">VIN відкритий — перевірте історію авто в будь-якому сервісі або на СТО перед покупкою.</p>}
+      </section>
+
+      {c.equipment.length > 0 && (
+        <section class="pd__sec">
+          <h2>Комплектація</h2>
+          <dl class="spec">
+            {c.equipment.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+        </section>
+      )}
+
+      {c.options.length > 0 && (
+        <section class="pd__sec">
+          <h2>Опції та стан</h2>
+          <div class="opts">
+            {c.options.map(([k, v]) => (
+              <div class="opts__g">
+                <h3>{k}</h3>
+                <ul>{v.split('•').map((s) => s.trim()).filter(Boolean).map((s) => <li><Icon name="Check" size={16} />{s}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section class="pd__sec pd__why">
+        <h2>Купуючи в Komis Auto</h2>
+        <ul class="why">
+          <li><Icon name="FileCheck2" size={22} /><div><b>Офіційне оформлення</b><span>Договір купівлі-продажу на місці — в автосалоні працює сертифікований комісійний автомагазин.</span></div></li>
+          <li><Icon name="Search" size={22} /><div><b>Перевірка перед покупкою</b><span>Можна оглянути авто на майданчику та перевірити на будь-якій СТО.</span></div></li>
+          <li><Icon name="Repeat" size={22} /><div><b>Trade-In</b><span>Зарахуємо вартість вашого авто в покупку.</span></div></li>
+          <li><Icon name="Landmark" size={22} /><div><b>Кредит і лізинг</b><span>Кредит від 19% річних, лізинг від 25% першого внеску.</span></div></li>
+        </ul>
+        <div class="btn-row" style="margin-top:18px">
+          <a class="link" href={u('/credit/')}>Умови кредиту</a>
+          <a class="link" href={u('/leasing/')}>Умови лізингу</a>
+          <a class="link" href={u('/buyback/')}>Викуп і Trade-In</a>
+        </div>
+      </section>
+
+      <section class="pd__sec pd__where">
+        <div>
+          <h2>Де подивитися авто</h2>
+          <p class="lead" style="margin-top:8px"><b>Komis Auto, {branch.city}</b><br />{branch.address}{branch.note && <span class="muted"> — {branch.note}</span>}</p>
+          <ul class="hours">{hours.map((h) => <li><span>{h.days}</span><b>{h.time}</b></li>)}</ul>
+          <div class="btn-row" style="margin-top:16px">
+            <a class="btn btn--dark btn--sm" href={branch.routeUrl} target="_blank" rel="noopener"><Icon name="Navigation" size={16} />Прокласти маршрут</a>
+            <a class="btn btn--ghost btn--sm" href={tel(branch.phones[0])}><Icon name="Phone" size={16} />{branch.phones[0]}</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="band band--tight band--gray">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Схожі авто</span><h2>Також можуть сподобатися</h2></div>
+        <a class="link" href={u('/catalog/')}>Усі {cars.length} авто<Icon name="ArrowRight" size={16} /></a>
+      </div>
+      <div class="cars cars--similar">{similar.map((x) => <CarCard car={x} quick={false} />)}</div>
+    </div>
+  </section>
+
+  <section class="band band--tight">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Маєте питання щодо цього авто?</span>
+        <h2>Розповімо про історію, стан і умови покупки</h2>
+        <p class="lead">Менеджер автосалону у місті {branch.city} відповість на питання щодо {c.name}, допоможе з кредитом, лізингом або обміном.</p>
+      </div>
+      <div class="lead-card" data-reveal>
+        <h3>Питання по авто</h3>
+        <p class="lead-card__sub">{carLabel} · {money(c.price)}</p>
+        <LeadForm form="Авто: питання" car={carLabel} button="Отримати консультацію" extras={[{ name: 'question', label: 'Ваше питання (необов’язково)', type: 'textarea', placeholder: 'Наприклад: чи можна в лізинг без першого внеску?' }]} />
+      </div>
+    </div>
+  </section>
+
+  <div class="pd__sticky" data-pd-sticky>
+    <div><b>{money(c.price)}</b><small>{c.name}</small></div>
+    <button class="btn" type="button" data-lead data-lead-form="Авто: запис на огляд (sticky)" data-lead-title="Записатися на огляд" data-lead-sub="Залиште номер — підтвердимо наявність авто та узгодимо зручний час огляду." data-lead-car={carLabel} data-lead-img={leadImg} data-lead-meta={leadMeta} data-lead-btn="Записатися на огляд">Записатися на огляд</button>
+  </div>
+</Base>
+
+<style is:global>
+  .pd { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px clamp(24px, 3vw, 48px); padding-top: 18px; padding-bottom: clamp(48px, 6vw, 80px); align-items: start; }
+  .pd__gal { grid-column: 1; min-width: 0; }
+  .pd__buy { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-h) + 16px); display: grid; gap: 12px; }
+  .pd__info { grid-column: 1; min-width: 0; }
+  .gal { position: relative; border-radius: var(--r-l); overflow: hidden; background: var(--ink); }
+  .gal__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 4 / 3; outline: none; }
+  .gal__track::-webkit-scrollbar { display: none; }
+  .gal__slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; display: grid; place-items: center; background: #0d0d0f; }
+  .gal__slide img { width: 100%; height: 100%; object-fit: contain; }
+  .gal__badges { position: absolute; left: 14px; top: 14px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+  .gal__badges .tag { background: rgba(255, 255, 255, .95); }
+  .gal__badges .tag--red { background: var(--red); color: #fff; }
+  .gal__nav, .gal__full { position: absolute; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .92); color: var(--ink); border-radius: 50%; box-shadow: var(--shadow-1); transition: background .2s, transform .2s; }
+  .gal__nav { top: 50%; width: 46px; height: 46px; margin-top: -23px; }
+  .gal__nav:hover, .gal__full:hover { background: #fff; transform: scale(1.06); }
+  .gal__nav--prev { left: 14px; }
+  .gal__nav--next { right: 14px; }
+  .gal__nav[disabled] { opacity: 0; pointer-events: none; }
+  .gal__full { right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 10px; }
+  .gal__count { position: absolute; right: 14px; bottom: 14px; display: inline-flex; gap: 6px; align-items: center; background: rgba(17, 17, 19, .72); color: #fff; padding: 6px 10px; border-radius: 99px; font: 600 13px/1 var(--body); }
+  .gal__thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; scrollbar-width: thin; scroll-snap-type: x proximity; }
+  .gal__thumbs button { flex: 0 0 96px; aspect-ratio: 4 / 3; border: 2px solid transparent; border-radius: 8px; overflow: hidden; padding: 0; background: var(--bg-2); opacity: .7; transition: opacity .2s, border-color .2s; scroll-snap-align: start; }
+  .gal__thumbs button:hover { opacity: 1; }
+  .gal__thumbs button[aria-current='true'] { border-color: var(--red); opacity: 1; }
+  .gal__thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .pd__gal.is-full { position: fixed; inset: 0; z-index: 120; background: #0d0d0f; padding: 12px; display: flex; flex-direction: column; }
+  .pd__gal.is-full .gal { flex: 1; border-radius: 0; }
+  .pd__gal.is-full .gal__track { aspect-ratio: auto; height: 100%; }
+  .pd__gal.is-full .gal__thumbs { flex: none; }
+
+  .pd__card { border: 1px solid var(--line); border-radius: var(--r-l); padding: 24px; background: #fff; box-shadow: var(--shadow-1); }
+  .pd__tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pd__title { font-size: clamp(26px, 2.6vw, 34px); margin-top: 14px; line-height: 1.1; }
+  .pd__title span { display: inline-block; margin-left: 10px; color: var(--muted-2); font-weight: 600; }
+  .pd__line { color: var(--muted); margin-top: 8px; font-size: 15px; }
+  .pd__price { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--line-2); }
+  .price--xl { font-size: 36px; }
+  .price--xl s { font-size: 16px; }
+  .pd__lease { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line-2); background: var(--bg-2); border-radius: 10px; padding: 8px 10px 8px 12px; font: 500 13px/1.2 var(--body); color: var(--muted); transition: border-color .2s, background .2s; }
+  .pd__lease b { color: var(--ink); font-size: 15px; }
+  .pd__lease:hover { border-color: var(--ink); background: #fff; }
+  .pd__cta { display: grid; gap: 8px; margin-top: 20px; }
+  .pd__cta2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pd__cta2 .btn { padding-inline: 10px; }
+  .pd__contact { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pd__phone { display: flex; gap: 10px; align-items: center; text-decoration: none; }
+  .pd__phone .ico { color: var(--red); }
+  .pd__phone b { display: block; font: 800 18px/1.1 var(--display); }
+  .pd__phone small { color: var(--muted); font-size: 12.5px; }
+  .pd__msg { display: flex; gap: 6px; }
+  .pd__msg .msg { padding: 0; width: 44px; justify-content: center; }
+  .pd__promo { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-m); background: var(--ink); color: #fff; text-decoration: none; transition: background .2s; }
+  .pd__promo:hover { background: #26262b; }
+  .pd__promo-k { background: var(--red); font: 800 11px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 6px 8px; border-radius: 6px; }
+  .pd__promo span:nth-child(2) { flex: 1; }
+  .pd__promo b { display: block; font-size: 15px; }
+  .pd__promo small { color: #b5b5bd; font-size: 13px; }
+
+  .pd__sec { padding-top: 36px; }
+  .pd__sec h2 { font-size: clamp(22px, 2.2vw, 28px); margin-bottom: 16px; }
+  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; }
+  .spec div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .spec dt { color: var(--muted); }
+  .spec dd { margin: 0; font-weight: 600; text-align: right; display: flex; align-items: center; gap: 6px; }
+  .spec code { font: 600 14px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em; }
+  .pd__copy { border: 0; background: var(--bg-2); border-radius: 6px; width: 30px; height: 30px; display: grid; place-items: center; color: var(--muted); }
+  .pd__copy:hover { color: var(--ink); background: var(--bg-3); }
+  .pd__copy.is-done { color: #1a9a4b; }
+  .opts { columns: 2 260px; column-gap: 32px; }
+  .opts__g { break-inside: avoid; margin-bottom: 22px; }
+  .opts__g h3 { font: 700 15px/1.3 var(--body); margin-bottom: 8px; }
+  .opts__g ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .opts__g li { display: flex; gap: 8px; font-size: 15px; color: var(--ink-2); }
+  .opts__g li .ico { color: var(--red); flex: none; margin-top: 3px; }
+  .why { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .why li { display: flex; gap: 14px; padding: 18px; border-radius: var(--r-m); background: var(--bg-2); }
+  .why .ico { color: var(--red); flex: none; }
+  .why b { display: block; font-size: 15.5px; }
+  .why span { display: block; color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+  .hours { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; max-width: 320px; }
+  .hours li { display: flex; justify-content: space-between; font-size: 15px; }
+  .hours span { color: var(--muted); }
+  .pd__sticky { display: none; }
+  @media (max-width: 1024px) {
+    .pd { grid-template-columns: minmax(0, 1fr); }
+    .pd__buy { grid-column: 1; grid-row: auto; position: static; }
+    .pd__info { grid-column: 1; }
+  }
+  @media (max-width: 640px) {
+    .pd { padding-top: 10px; }
+    .pd .gal { margin-inline: calc(var(--gutter) * -1); border-radius: 0; }
+    .gal__nav { display: none; }
+    .gal__thumbs button { flex-basis: 76px; }
+    .spec { grid-template-columns: 1fr; }
+    .why { grid-template-columns: 1fr; }
+    .pd__card { padding: 18px; }
+    .pd__sticky { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); backdrop-filter: blur(8px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .3s var(--ease); }
+    .pd__sticky.is-on { transform: none; }
+    .pd__sticky b { display: block; font: 800 20px/1 var(--display); }
+    .pd__sticky small { color: var(--muted); font-size: 12.5px; }
+    .pd__sticky .btn { min-height: 46px; padding-inline: 16px; font-size: 15px; }
+    body:has(.pd__sticky) .mbar { display: none !important; }
+  }
+</style>
+
+<script>
+  const gal = document.querySelector<HTMLElement>('[data-gal]');
+  if (gal) {
+    const track = gal.querySelector<HTMLElement>('[data-gal-track]')!;
+    const thumbs = Array.from(gal.querySelectorAll<HTMLButtonElement>('[data-gal-thumbs] button'));
+    const prev = gal.querySelector<HTMLButtonElement>('[data-gal-prev]')!;
+    const next = gal.querySelector<HTMLButtonElement>('[data-gal-next]')!;
+    const iEl = gal.querySelector('[data-gal-i]')!;
+    const n = thumbs.length;
+    let cur = 0;
+    const go = (i: number, smooth = true) => { track.scrollTo({ left: track.clientWidth * Math.max(0, Math.min(n - 1, i)), behavior: smooth ? 'smooth' : 'auto' }); };
+    const sync = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i === cur && iEl.textContent === String(i + 1)) return;
+      cur = i; iEl.textContent = String(i + 1);
+      thumbs.forEach((t, k) => t.setAttribute('aria-current', String(k === i)));
+      const t = thumbs[i]; const box = t.parentElement!;
+      box.scrollTo({ left: t.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2, behavior: 'smooth' });
+      prev.disabled = i === 0; next.disabled = i === n - 1;
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+    prev.addEventListener('click', () => go(cur - 1));
+    next.addEventListener('click', () => go(cur + 1));
+    thumbs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+    track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); } });
+    const full = gal.querySelector<HTMLButtonElement>('[data-gal-full]')!;
+    const toggle = (on: boolean) => {
+      gal.classList.toggle('is-full', on);
+      document.documentElement.style.overflow = on ? 'hidden' : '';
+      full.setAttribute('aria-label', on ? 'Закрити повноекранний режим' : 'На весь екран');
+      requestAnimationFrame(() => go(cur, false));
+    };
+    full.addEventListener('click', () => toggle(!gal.classList.contains('is-full')));
+    track.addEventListener('click', (e) => { if ((e.target as Element).tagName === 'IMG' && !gal.classList.contains('is-full') && matchMedia('(min-width: 641px)').matches) toggle(true); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && gal.classList.contains('is-full')) toggle(false); });
+    addEventListener('resize', () => go(cur, false));
+    prev.disabled = true; next.disabled = n < 2;
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy!); b.classList.add('is-done'); setTimeout(() => b.classList.remove('is-done'), 1500); } catch {}
+  }));
+  const sticky = document.querySelector<HTMLElement>('[data-pd-sticky]');
+  const buy = document.querySelector('.pd__cta');
+  if (sticky && buy) new IntersectionObserver(([e]) => sticky.classList.toggle('is-on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(buy);
+</script>
+<style is:global>
+  .cars--similar { --cols: 4; }
+  @media (max-width: 1024px) { .cars--similar { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(260px, 78%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .cars--similar > * { scroll-snap-align: start; } }
+</style>

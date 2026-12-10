@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import LeadForm from './LeadForm.astro';
+import { tel, phones } from '../config';
+interface Props { title: string; text?: string; phone?: string; phoneNote?: string; form: string; button?: string; dark?: boolean; phones2?: { p: string; l: string }[] }
+const { title, text, phone = phones.main, phoneNote = 'Пн–Сб 9:00–19:00, Нд 9:00–17:00', form, button = 'Передзвоніть мені', dark = false, phones2 } = Astro.props;
+---
+<section class="band band--tight">
+  <div class="wrap">
+    <div class:list={['cta', { 'cta--dark': dark }]} data-reveal>
+      <div>
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+        {phones2 ? (
+          <div class="btn-row" style="margin-top:20px;gap:28px">
+            {phones2.map((x) => <a class="cta__phone" style="margin:0" href={tel(x.p)}><b>{x.p}</b><span>{x.l}</span></a>)}
+          </div>
+        ) : (
+          <a class="cta__phone" href={tel(phone)}><b>{phone}</b><span>{phoneNote}</span></a>
+        )}
+      </div>
+      <div class="cta__side lead-card" style="box-shadow:none">
+        <h3 style="font-size:19px">Або залиште номер — передзвонимо</h3>
+        <LeadForm form={form} button={button} showMessengers={false} />
+      </div>
+    </div>
+  </div>
+</section>

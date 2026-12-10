@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import { phones, tel, messengers } from '../config';
+interface Props { phone?: string }
+const { phone = phones.main } = Astro.props;
+---
+<div class="mbar" data-mbar>
+  <a href={tel(phone)} aria-label={`Подзвонити ${phone}`}><Icon name="Phone" size={18} />Дзвінок</a>
+  <a href={messengers.viber} aria-label="Написати у Viber"><Icon name="Viber" size={18} />Viber</a>
+  <button class="mbar__main" type="button" data-lead data-lead-form="Мобільна панель" data-lead-title="Отримати консультацію">Консультація</button>
+</div>

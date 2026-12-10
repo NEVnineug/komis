@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<button class="yt" type="button" data-yt={id} aria-label={`Відтворити відео: ${title}`}>
+  <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" width="480" height="360" loading="lazy" />
+  <span class="yt__play"><Icon name="Play" size={30} /></span>
+  <span class="yt__cap">{title}</span>
+</button>

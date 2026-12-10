@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { messengers } from '../config';
+
+export type Extra = { name: string; label: string; type?: 'text' | 'select' | 'textarea' | 'email' | 'number'; options?: string[]; placeholder?: string; required?: boolean; half?: boolean };
+interface Props {
+  form: string;            // назва форми для CRM / аналітики
+  button?: string;
+  extras?: Extra[];
+  dark?: boolean;
+  car?: string;
+  showMessengers?: boolean;
+  successText?: string;
+  compact?: boolean;       // імʼя + телефон в один рядок
+}
+const { form, button = 'Залишити заявку', extras = [], dark = false, car = '', showMessengers = true, successText = 'Менеджер зателефонує вам найближчим часом у робочі години.', compact = false } = Astro.props;
+const uid = 'f' + Math.random().toString(36).slice(2, 8);
+const ic = dark ? 'input input--dark' : 'input';
+---
+<form class="lead-form" data-lead-form novalidate>
+  <input type="hidden" name="form" value={form} />
+  {car && <input type="hidden" name="car" value={car} />}
+  <div class:list={[{ row2: compact }]} style={compact ? '' : 'display:grid;gap:12px'}>
+    <label class="field">
+      <span>Ваше ім’я</span>
+      <input class={ic} type="text" name="name" autocomplete="given-name" placeholder="Як до вас звертатися" id={`${uid}-n`} />
+    </label>
+    <label class="field">
+      <span>Телефон *</span>
+      <input class={ic} type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __" required id={`${uid}-p`} />
+      <span class="field-err" data-err hidden>Вкажіть номер у форматі +380 XX XXX XX XX</span>
+    </label>
+  </div>
+  {extras.length > 0 && (
+    <div class="row2">
+      {extras.map((e) => (
+        <label class="field" style={e.half ? '' : 'grid-column:1/-1'}>
+          <span>{e.label}{e.required && ' *'}</span>
+          {e.type === 'select' ? (
+            <select class={`select ${dark ? 'input--dark' : ''}`} name={e.name} required={e.required}>
+              {e.options!.map((o) => <option>{o}</option>)}
+            </select>
+          ) : e.type === 'textarea' ? (
+            <textarea class={`textarea ${dark ? 'input--dark' : ''}`} name={e.name} placeholder={e.placeholder} required={e.required} />
+          ) : (
+            <input class={ic} type={e.type || 'text'} name={e.name} placeholder={e.placeholder} required={e.required} />
+          )}
+        </label>
+      ))}
+    </div>
+  )}
+  <button class="btn btn--lg btn--block" type="submit">{button}<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+  <p class="consent">Натискаючи кнопку, ви погоджуєтесь на обробку персональних даних.</p>
+  {showMessengers && (
+    <div class="lead-form__msgs">
+      <span>Або напишіть:</span>
+      <a class:list={['msg msg--viber', { 'msg--dark': dark }]} href={messengers.viber} aria-label="Viber"><Icon name="Viber" size={18} />Viber</a>
+      <a class:list={['msg msg--tg', { 'msg--dark': dark }]} href={messengers.telegram} target="_blank" rel="noopener" aria-label="Telegram"><Icon name="Telegram" size={18} />Telegram</a>
+    </div>
+  )}
+</form>
+<div class="lead-ok" role="status" aria-live="polite">
+  <div class="lead-ok__icon"><Icon name="Check" size={26} stroke={2.5} /></div>
+  <h3>Дякуємо, заявку отримано!</h3>
+  <p class="muted" style="margin-top:8px">{successText}</p>
+</div>

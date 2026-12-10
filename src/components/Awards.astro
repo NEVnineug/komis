@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import { u } from '../lib/util';
+import { media } from '../data/media';
+interface Props { showMedia?: boolean; night?: boolean }
+const { showMedia = true, night = true } = Astro.props;
+const awards = [2021, 2022, 2023, 2024];
+---
+<section class:list={['band', { 'band--night': night }]} id="awards">
+  <div class="wrap">
+    <div class="split split--wide-l" style="align-items:center">
+      <div class="stack">
+        <span class="kicker">Нагороди</span>
+        <h2>«Народний бренд» чотири роки поспіль</h2>
+        <p class="lead">Komis Auto — переможець конкурсу «Народний бренд» у 2021, 2022, 2023 та 2024 роках (2024 — Хмельницький і Вінниця).</p>
+        <div class="btn-row">
+          <a class="btn btn--outline-light" href="https://vsim.ua/Podii/narodniy-brend-2023-yak-nagorodzhuvali-peremozhtsiv-fotoreportazh-11905885.html" target="_blank" rel="noopener">Репортаж vsim.ua<Icon name="ArrowUpRight" size={16} /></a>
+          <a class="btn btn--outline-light" href="https://www.youtube.com/watch?v=Y9NEefiGPYg" target="_blank" rel="noopener"><Icon name="Play" size={16} />Нагородження у Вінниці</a>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,20px);align-items:end">
+        {awards.map((y, i) => (
+          <figure style="margin:0;text-align:center" data-reveal={String(i * 90)}>
+            <img src={u(`/img/awards/${y}.webp`)} alt={`Народний бренд ${y}`} width="229" height="560" loading="lazy" style="width:100%;max-width:120px;margin-inline:auto" />
+            <figcaption style="margin-top:12px;font:800 20px/1 var(--display)">{y}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+    {showMedia && (
+      <div style="margin-top:clamp(48px,7vw,96px)">
+        <div class="sh"><div class="sh__txt"><span class="kicker">Ми у ЗМІ</span><h2 style="font-size:clamp(24px,2.6vw,34px)">Про нас пишуть</h2></div>
+          <div class="track-nav" data-track-nav="media-track"><button type="button" data-prev aria-label="Назад"><Icon name="ChevronLeft" size={20} /></button><button type="button" data-next aria-label="Вперед"><Icon name="ChevronRight" size={20} /></button></div>
+        </div>
+        <div class="hscroll" id="media-track" style="--w:min(340px,82vw)">
+          {media.map((m) => (
+            <a class="media-card" href={m.url} target="_blank" rel="noopener" style="color:var(--ink)">
+              <div class="media-card__img">{m.img ? <img src={u(m.img)} alt="" loading="lazy" width="800" height="450" /> : <div style="height:100%;display:grid;place-items:center;background:var(--red);color:#fff;font:800 22px var(--display)">{m.src}</div>}</div>
+              <div class="media-card__b"><span class="media-card__src">{m.src}{m.date && ` · ${m.date}`}</span><h3>{m.title}</h3><p>{m.text}</p></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

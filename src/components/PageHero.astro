@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import LeadForm, { type Extra } from './LeadForm.astro';
+import { u } from '../lib/util';
+interface Props {
+  crumbs: { href?: string; label: string }[];
+  title: string;
+  sub?: string;
+  chips?: string[];
+  list?: string[];
+  stats?: { v: string; l: string }[];
+  bg?: string;
+  form: string;
+  formTitle?: string;
+  formSub?: string;
+  button?: string;
+  extras?: Extra[];
+  accent?: boolean;
+}
+const { crumbs, title, sub, chips = [], list = [], stats = [], bg = '/img/photo/showroom.webp', form, formTitle = 'Безкоштовна консультація', formSub = 'Залиште номер — менеджер передзвонить протягом робочого дня.', button = 'Отримати консультацію', extras = [], accent = true } = Astro.props;
+---
+<section class:list={['phero', { 'phero--noaccent': !accent }]}>
+  <div class="phero__bg"><img src={u(bg)} alt="" width="960" height="640" fetchpriority="high" /></div>
+  <div class="wrap">
+    <div class="phero__txt">
+      <Breadcrumbs items={crumbs} light />
+      {chips.length > 0 && <div class="phero__chips">{chips.map((c) => <span class="tag">{c}</span>)}</div>}
+      <h1 set:html={title} />
+      {sub && <p class="phero__sub">{sub}</p>}
+      {list.length > 0 && <ul class="phero__list">{list.map((l) => <li><Icon name="Check" size={20} stroke={2.5} /><span set:html={l} /></li>)}</ul>}
+      {stats.length > 0 && <div class="phero__big">{stats.map((s) => <div><b>{s.v}</b><span>{s.l}</span></div>)}</div>}
+      <slot name="after" />
+    </div>
+    <div class="lead-card" id="form" data-reveal>
+      <h3>{formTitle}</h3>
+      <p class="lead-card__sub">{formSub}</p>
+      <LeadForm form={form} button={button} extras={extras} />
+    </div>
+  </div>
+</section>

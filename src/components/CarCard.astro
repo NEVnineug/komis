@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+import { type Car, u, money, km, originLabel, originDot } from '../lib/util';
+interface Props { car: Car; eager?: boolean; quick?: boolean }
+const { car: c, eager = false, quick = true } = Astro.props;
+const meta = [c.year && `${c.year} р.`, c.mileage != null && km(c.mileage), c.fuel].filter(Boolean).join(' · ');
+---
+<article class="car" data-car
+  data-brand={c.brand} data-model={c.model} data-price={c.price} data-year={c.year ?? ''} data-mileage={c.mileage ?? ''}
+  data-fuel={c.fuel ?? ''} data-body={c.body ?? ''} data-gearbox={c.gearbox ?? ''} data-drive={c.drive ?? ''}
+  data-origin={c.origin ?? ''} data-city={c.city ?? ''} data-sale={c.oldPrice ? '1' : ''} data-engine={c.engine ?? ''}>
+  <div class="car__media">
+    <img src={u(`/img/cars/${c.slug}.webp`)} alt={`${c.name}${c.year ? ' ' + c.year : ''} — фото`} width="480" height="360" loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />
+    <div class="car__badges">
+      {c.oldPrice && <span class="tag tag--red">−{money(c.oldPrice - c.price)}</span>}
+      {c.origin && <span class="tag"><span class={`dot ${originDot[c.origin]}`}></span>{originLabel[c.origin]}</span>}
+    </div>
+  </div>
+  <div class="car__body">
+    <h3 class="car__title"><a href={u(`/catalog/${c.slug}/`)}>{c.name}</a><small>{meta}</small></h3>
+    <div class="car__specs">
+      {c.engine && <span><Icon name="Gauge" size={15} />{c.engine} л</span>}
+      {c.gearbox && <span><Icon name="Cog" size={15} />{c.gearbox}</span>}
+      {c.city && <span><Icon name="MapPin" size={15} />{c.city}</span>}
+    </div>
+  </div>
+  <div class="car__foot">
+    <div class:list={['price', { 'price--sale': c.oldPrice }]}>{c.oldPrice && <s>{money(c.oldPrice)}</s>}{money(c.price)}</div>
+    {c.lease && <div class="car__lease">або в лізинг<b>від ${c.lease}/міс</b></div>}
+  </div>
+  {quick && (
+    <div class="car__quick">
+      <button class="btn btn--dark" type="button" data-lead data-lead-form="Картка авто: Придбати" data-lead-title="Записатися на огляд" data-lead-sub="Залиште номер — підтвердимо наявність і час огляду." data-lead-car={c.name + (c.year ? `, ${c.year}` : '')} data-lead-img={u(`/img/cars/${c.slug}.webp`)} data-lead-meta={`${money(c.price)} · ${c.city ?? ''}`} data-lead-btn="Записатися на огляд">Придбати</button>
+      {c.lease && <button class="btn btn--ghost" type="button" data-lead data-lead-form="Картка авто: Лізинг" data-lead-title="Розрахувати лізинг" data-lead-sub={`Орієнтовно від $${c.lease}/міс. Менеджер підбере умови під вас.`} data-lead-car={c.name + (c.year ? `, ${c.year}` : '')} data-lead-img={u(`/img/cars/${c.slug}.webp`)} data-lead-meta={`${money(c.price)} · лізинг від $${c.lease}/міс`} data-lead-btn="Отримати розрахунок">В лізинг</button>}
+    </div>
+  )}
+</article>

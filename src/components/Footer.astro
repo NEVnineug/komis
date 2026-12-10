@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+import { footerCols } from '../data/nav';
+import { phones, tel, branches, socials, company, hours, messengers } from '../config';
+import { u } from '../lib/util';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <a href={u('/')} aria-label="Komis Auto — на головну"><img src={u('/img/brand/logo-alt.svg')} alt="Komis Auto" width="180" height="28" loading="lazy" /></a>
+        <p style="max-width:36ch">Авто з Європи та США під ключ, продаж вживаних авто, викуп і Trade-In, кредит і лізинг. Хмельницький та Вінниця.</p>
+        <div>
+          <a class="ftr__phone" href={tel(phones.main)}>{phones.main}</a>
+          <p style="margin-top:6px">{hours.map((h) => `${h.days}: ${h.time}`).join(' · ')}</p>
+          <p style="margin-top:4px"><a href={`mailto:${company.email}`}>{company.email}</a></p>
+        </div>
+        <div class="btn-row">
+          <a class="msg msg--dark msg--viber" href={messengers.viber}><Icon name="Viber" size={18} />Viber</a>
+          <a class="msg msg--dark msg--tg" href={messengers.telegram} target="_blank" rel="noopener"><Icon name="Telegram" size={18} />Telegram</a>
+          <a class="msg msg--dark msg--wa" href={messengers.whatsapp} target="_blank" rel="noopener"><Icon name="WhatsApp" size={18} />WhatsApp</a>
+        </div>
+      </div>
+      {footerCols.map((c) => (
+        <nav aria-label={c.title}>
+          <h4>{c.title}</h4>
+          <ul>{c.links.map((l) => <li><a href={u(l.href)}>{l.label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+    <div class="ftr__branches">
+      {branches.map((b) => (
+        <div class="ftr__br">
+          <b>Komis Auto {b.city}</b>
+          <p>{b.address}{b.note && `, ${b.note}`}</p>
+          <p>{b.phones.map((p, i) => <>{i > 0 && ', '}<a href={tel(p)}>{p}</a></>)} · <a href={b.routeUrl} target="_blank" rel="noopener">Маршрут ↗</a></p>
+        </div>
+      ))}
+    </div>
+    <div class="ftr__bottom">
+      <span>© {year} {company.legal}. Усі права захищено.</span>
+      <div class="ftr__soc">
+        {socials.map((s) => <a href={s.url} target="_blank" rel="noopener" aria-label={s.name}><Icon name={s.icon} size={18} /></a>)}
+      </div>
+      <span><a href={u('/about/')}>Про нас</a> · <a href={u('/reviews/')}>Відгуки</a> · <a href={u('/contacts/')}>Контакти</a></span>
+    </div>
+  </div>
+</footer>

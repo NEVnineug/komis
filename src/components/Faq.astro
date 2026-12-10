@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: { q: string; a: string }[]; title?: string; sub?: string }
+const { items, title = 'Запитання й відповіді', sub } = Astro.props;
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a.replace(/<[^>]+>/g, ' ') } })) };
+---
+<section class="band" id="faq">
+  <div class="wrap faq-layout">
+    <div class="faq-layout__aside stack">
+      <span class="kicker">FAQ</span>
+      <h2>{title}</h2>
+      {sub && <p class="muted">{sub}</p>}
+      <slot />
+    </div>
+    <div class="faq">
+      {items.map((i, n) => (
+        <details open={n === 0}>
+          <summary>{i.q}<span class="pm"><Icon name="Plus" size={18} /></span></summary>
+          <div class="faq__a" set:html={i.a} />
+        </details>
+      ))}
+    </div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>

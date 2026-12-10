@@ -1,0 +1,403 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import KMark from '../components/KMark.astro';
+import CarCard from '../components/CarCard.astro';
+import Steps from '../components/Steps.astro';
+import Reviews from '../components/Reviews.astro';
+import Awards from '../components/Awards.astro';
+import Branches from '../components/Branches.astro';
+import Logos from '../components/Logos.astro';
+import LeadForm from '../components/LeadForm.astro';
+import YouTube from '../components/YouTube.astro';
+import { cars, u, money, plural } from '../lib/util';
+import { company, phones, tel } from '../config';
+import { reviews, videos } from '../data/reviews';
+
+const total = cars.length;
+const brands = [...new Set(cars.map((c) => c.brand))].sort((a, b) => a.localeCompare(b));
+const fresh = cars.slice(0, 8);
+const sale = cars.filter((c) => c.oldPrice).length;
+const byCity = (city: string) => cars.filter((c) => c.city === city).length;
+const minPrice = Math.min(...cars.map((c) => c.price));
+const budgets = [5000, 7500, 10000, 15000, 20000, 30000];
+const slim = cars.map((c) => [c.brand, c.price, c.city]);
+
+const services = [
+  { href: '/catalog/', t: 'Авто в наявності', d: `${total} ${plural(total, 'авто', 'авто', 'авто')} на майданчиках у Хмельницькому та Вінниці`, i: 'CarFront' },
+  { href: '/from-eu/', t: 'Пригін з Європи', d: 'Підбір, перевірка, доставка й розмитнення під ключ', i: 'Euro' },
+  { href: '/from-usa/', t: 'Пригін з США', d: 'Аукціони Copart, IAAI, Manheim без посередників', i: 'Ship' },
+  { href: '/electrocars/', t: 'Електромобілі', d: 'Електрокари з Європи з пільговим розмитненням', i: 'Zap' },
+  { href: '/buyback/', t: 'Викуп і Trade-In', d: 'До 90% ринкової вартості, гроші в день звернення', i: 'HandCoins' },
+  { href: '/credit/', t: 'Кредит на авто', d: 'Від 19% річних, до 5 років, без КАСКО', i: 'Landmark' },
+  { href: '/leasing/', t: 'Лізинг', d: 'Без довідки про доходи, від 25% першого внеску', i: 'CalendarClock' },
+  { href: '/customs/', t: 'Розмитнення', d: 'Власний брокер, 1 година на оформлення', i: 'FileCheck2' },
+  { href: '/transportation-from-europe/', t: 'Перевезення авто', d: 'З Європи, до Європи та по Україні', i: 'Truck' },
+];
+
+const benefits = [
+  { t: 'Офіційна компанія', d: 'Угода, яку власник укладає з нами, є офіційною та має юридичну силу.', i: 'BadgeCheck' },
+  { t: 'Контракти з аукціонами', d: 'Доступ до американських та європейських аукціонів. Купуємо авто без посередників.', i: 'Gavel' },
+  { t: 'Фізичні та юридичні особи', d: 'Юрособа може придбати б/в авто через нашу компанію як з ПДВ, так і без ПДВ.', i: 'Building2' },
+  { t: 'Trade-In та викуп авто', d: 'Обмін вашого авто на наше з доплатою з будь-якої сторони — залежно від моделі та стану.', i: 'ArrowLeftRight', href: '/buyback/' },
+  { t: 'Власний брокер', d: 'Проводить розмитнення швидко та з якомога меншими фінансовими затратами.', i: 'FileCheck2', href: '/customs/' },
+  { t: 'Кредит у будь-якому банку', d: 'Кредит на б/в авто через будь-який банк-партнер.', i: 'Landmark', href: '/credit/' },
+  { t: 'Допомога з документами', d: 'Оформимо всі документи при покупці та реєстрації автомобіля.', i: 'FileSignature', href: '/dogovir-kupivli-prodazhu-khmelnytskyi/' },
+  { t: 'Повний цикл придбання', d: 'Пригін транспортних засобів під ключ: від підбору до постановки на облік.', i: 'Route', href: '/from-eu/' },
+  { t: 'Особистий менеджер', d: 'Закріплюємо менеджера, який супроводжує вас на всіх етапах покупки й оформлення.', i: 'UserCheck' },
+];
+
+const auctions = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ src: `/img/auctions/${n}.webp`, alt: 'Логотип автоаукціону' }));
+const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], reviews.buybackEu[1], reviews.transportEu[0], reviews.credit[0], reviews.evacuation[0]];
+---
+<Base
+  title="Komis Auto — авто з Європи та США, викуп, кредит і лізинг у Хмельницькому та Вінниці"
+  description={`Пригін авто з Європи та США під ключ, ${total} вживаних авто в наявності, викуп і Trade-In, кредит від 19% та лізинг. Автосалони Komis Auto у Хмельницькому та Вінниці.`}
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__txt">
+        <span class="plate hero__plate"><span class="plate__k"><KMark size={14} /></span><span class="plate__t"><b>{total}</b> авто в наявності · Хмельницький і Вінниця</span></span>
+        <h1>Авто з Європи та США — <span class="hero__u">під ключ</span></h1>
+        <p class="lead">Пригонимо авто під ваш бюджет, продамо з нашого майданчика, викупимо чи обміняємо ваше старе. Кредит і лізинг — на місці.</p>
+
+        <div class="intent" data-intent>
+          <div class="seg" role="tablist" aria-label="Що вас цікавить">
+            <button type="button" role="tab" aria-selected="true" aria-controls="it-buy" id="tab-buy">Купити в наявності</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="it-import" id="tab-import">Пригнати під замовлення</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="it-sell" id="tab-sell">Продати / обміняти</button>
+          </div>
+
+          <div class="intent__panel" id="it-buy" role="tabpanel" aria-labelledby="tab-buy">
+            <form class="intent__row" action={u('/catalog/')} method="get" data-quick-search data-cars={JSON.stringify(slim)}>
+              <label class="field"><span>Марка</span>
+                <select class="select" name="brand"><option value="">Усі марки</option>{brands.map((b) => <option value={b}>{b}</option>)}</select>
+              </label>
+              <label class="field"><span>Бюджет до</span>
+                <select class="select" name="priceMax"><option value="">Будь-який</option>{budgets.map((b) => <option value={b}>{money(b)}</option>)}</select>
+              </label>
+              <label class="field"><span>Місто</span>
+                <select class="select" name="city"><option value="">Обидва салони</option><option>Хмельницький</option><option>Вінниця</option></select>
+              </label>
+              <button class="btn btn--lg" type="submit"><Icon name="Search" size={18} /><span data-qs-label>Показати {total} авто</span></button>
+            </form>
+          </div>
+
+          <div class="intent__panel" id="it-import" role="tabpanel" aria-labelledby="tab-import" hidden>
+            <div data-lead-context="Пригін під замовлення (головна)">
+              <LeadForm form="Головна: пригін під замовлення" button="Підібрати авто" compact showMessengers={false}
+                extras={[{ name: 'source', label: 'Звідки пригнати', type: 'select', options: ['Європа', 'США', 'Електромобіль з Європи', 'Ще не визначився'], half: true }, { name: 'budget', label: 'Бюджет, $', type: 'text', placeholder: 'Напр., 10 000', half: true }]} />
+            </div>
+          </div>
+
+          <div class="intent__panel" id="it-sell" role="tabpanel" aria-labelledby="tab-sell" hidden>
+            <div data-lead-context="Викуп / Trade-In (головна)">
+              <LeadForm form="Головна: викуп / Trade-In" button="Отримати оцінку" compact showMessengers={false}
+                extras={[{ name: 'car_info', label: 'Ваше авто', type: 'text', placeholder: 'Марка, модель, рік, пробіг' }, { name: 'goal', label: 'Що плануєте', type: 'select', options: ['Продати (викуп)', 'Обміняти (Trade-In)', 'Поставити на комісію'] }]} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__media">
+        <div class="hero__photo">
+          <img src={u('/img/photo/showroom.webp')} alt="Майданчик Komis Auto з автомобілями з фірмовими номерами" width="960" height="640" fetchpriority="high" />
+        </div>
+        <div class="hero__float hero__float--award" data-reveal="200">
+          <img src={u('/img/awards/2024.webp')} alt="" width="40" height="98" />
+          <div><b>Народний бренд</b><span>2021 · 2022 · 2023 · 2024</span></div>
+        </div>
+        <a class="hero__float hero__float--sale" href={u('/catalog/?sale=1')} data-reveal="320">
+          <span class="hero__pct"><Icon name="BadgePercent" size={22} /></span>
+          <div><b>{sale} авто зі знижкою</b><span>Ціни від {money(minPrice)}</span></div>
+          <Icon name="ArrowRight" size={18} />
+        </a>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <dl class="hero__stats">
+        {company.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}{s.unit && <small> {s.unit}</small>}</dd></div>)}
+        <div><dt>автосалони</dt><dd>2 <small>міста</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- SERVICES INDEX -->
+  <section class="band band--tight" aria-labelledby="svc-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Чим допоможемо</span><h2 id="svc-h">Усе для покупки та продажу авто — в одному місці</h2></div></div>
+      <div class="svc">
+        {services.map((s, i) => (
+          <a class="svc__i" href={u(s.href)} data-reveal={String((i % 3) * 70)}>
+            <span class="svc__ic"><Icon name={s.i} size={24} /></span>
+            <span class="svc__t">{s.t}</span>
+            <span class="svc__d">{s.d}</span>
+            <span class="svc__go"><Icon name="ArrowUpRight" size={20} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMO -->
+  <section class="wrap" aria-label="Акція для лізингу">
+    <div class="promo" data-reveal>
+      <div class="promo__big">4 <span>ТО</span><br />безкоштовно</div>
+      <div>
+        <p><b>Оформіть лізинг з AUTOMONEY з листопада по січень</b> — отримайте 4 безкоштовні ТО на суму до 4000 грн та знижку 15% на всі послуги СТО АВТОТИТУЛ назавжди.</p>
+        <div class="promo__logos"><img src={u('/img/partners/automoney-w.webp')} alt="Automoney" width="277" height="30" loading="lazy" /><img src={u('/img/partners/autotitul-w.webp')} alt="Автотитул" width="281" height="54" loading="lazy" style="height:24px" /></div>
+      </div>
+      <a class="btn" href={u('/leasing/#promo')}>Умови акції<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+    </div>
+  </section>
+
+  <!-- CARS -->
+  <section class="band" aria-labelledby="cars-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Свіжі надходження</span><h2 id="cars-h">Автомобілі в наявності</h2><p class="lead">Хмельницький — {byCity('Хмельницький')} авто, Вінниця — {byCity('Вінниця')}. Кожне авто можна оглянути, перевірити на СТО та купити в кредит чи лізинг.</p></div>
+        <a class="btn btn--dark" href={u('/catalog/')}>Усі {total} авто<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+      </div>
+      <div class="cars" style="--cols:4">
+        {fresh.map((c) => <CarCard car={c} />)}
+      </div>
+      <div class="quick-links">
+        <span class="muted">Швидкий вибір:</span>
+        <a class="tag" href={u('/catalog/?origin=Європа')}><span class="dot dot--eu"></span>З Європи</a>
+        <a class="tag" href={u('/catalog/?origin=США')}><span class="dot dot--us"></span>З США</a>
+        <a class="tag" href={u('/catalog/?fuel=Електро')}>Електромобілі</a>
+        <a class="tag" href={u('/catalog/?priceMax=7500')}>До $7 500</a>
+        <a class="tag" href={u('/catalog/?body=Позашляховик / Кросовер')}>Кросовери</a>
+        <a class="tag" href={u('/catalog/?body=Мінівен')}>Мінівени</a>
+        <a class="tag" href={u('/catalog/?gearbox=Автомат')}>Автомат</a>
+        <a class="tag tag--soft-red" href={u('/catalog/?sale=1')}>Ціну знижено</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section class="band band--gray" aria-labelledby="ben-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Чому Komis Auto</span><h2 id="ben-h">10 років на ринку — і все зроблено для вашої впевненості</h2></div></div>
+      <div class="feat-grid">
+        {benefits.map((b) => {
+          const Tag = b.href ? 'a' : 'div';
+          return (
+            <Tag class="feat" href={b.href ? u(b.href) : undefined} data-reveal>
+              <span class="feat__ic"><Icon name={b.i} size={24} /></span>
+              <h3>{b.t}{b.href && <Icon name="ArrowUpRight" size={18} />}</h3>
+              <p>{b.d}</p>
+            </Tag>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="band" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Пригін під ключ</span><h2 id="how-h">Як ми працюємо</h2><p class="lead">Від першої консультації до авто, готового до постановки на облік.</p></div>
+        <button class="btn" type="button" data-lead data-lead-form="Головна: Як ми працюємо" data-lead-title="Безкоштовна консультація" data-lead-sub="Розкажіть, яке авто шукаєте — підберемо кілька варіантів під ваш бюджет.">Почати з консультації<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+      </div>
+      <Steps items={[
+        { t: 'Консультація', d: 'Надаємо консультації та відповідаємо на питання щодо купівлі вживаного авто в Європі чи США.' },
+        { t: 'Підбір', d: 'Підбираємо декілька варіантів авто, які відповідають вашим вимогам та бюджету.' },
+        { t: 'Доставка', d: 'Організовуємо доставку автомобіля та готуємо документи для митного оформлення.' },
+        { t: 'Сертифікація', d: 'Сертифікуємо доставлений транспорт на відповідність вимогам законодавства.' },
+      ]} />
+    </div>
+  </section>
+
+  <!-- TRADE-IN + CREDIT -->
+  <section class="band band--tight" style="padding-top:0">
+    <div class="wrap duo">
+      <article class="duo__i duo__i--dark" data-reveal>
+        <div class="stack">
+          <span class="kicker">Trade-In</span>
+          <h2>Обміняйте своє авто на нове з доплатою</h2>
+          <p>Обмін вашого автомобіля на авто з нашого майданчика або на пригнане з Європи чи США — з вашою або нашою доплатою.</p>
+        </div>
+        <img src={u('/img/photo/trade-in.webp')} alt="" width="900" height="394" loading="lazy" class="duo__img" />
+        <div class="btn-row">
+          <a class="btn" href={u('/buyback/')}>Як працює Trade-In<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--outline-light" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+        </div>
+      </article>
+      <article class="duo__i duo__i--red" data-reveal="120">
+        <div class="stack">
+          <span class="kicker">Кредит і лізинг</span>
+          <h2>Авто в кредит від 19% або в лізинг без довідки про доходи</h2>
+          <p>Рішення до 1 години, без застави та обов’язкового КАСКО. Працюємо з банками та лізинговими компаніями-партнерами.</p>
+        </div>
+        <img src={u('/img/photo/kia-komis.webp')} alt="" width="1007" height="600" loading="lazy" class="duo__img" />
+        <div class="btn-row">
+          <a class="btn btn--light" href={u('/credit/')}>Кредит<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--outline-light" href={u('/leasing/')}>Лізинг<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- AUCTIONS -->
+  <section class="band band--gray band--tight" aria-labelledby="auc-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Доступ без посередників</span><h2 id="auc-h" style="font-size:clamp(24px,2.6vw,34px)">Купуємо на провідних аукціонах США та Європи</h2></div><a class="link" href={u('/from-usa/#auctions')}>Про аукціони<Icon name="ArrowRight" size={16} /></a></div>
+      <Logos items={auctions} />
+    </div>
+  </section>
+
+  <!-- VIDEO + REVIEWS -->
+  <section class="band" aria-labelledby="vid-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Відгуки на відео</span>
+        <h2 id="vid-h">Клієнти розповідають самі</h2>
+        <p class="lead">Кредит, пригін з Німеччини, авто зі США, обмін за Trade-In — реальні історії покупців Komis Auto.</p>
+        <a class="link" href={u('/reviews/')}>Дивитися всі відео<Icon name="ArrowRight" size={16} /></a>
+      </div>
+      <div data-reveal><YouTube id={videos[0].id} title={videos[0].title} /></div>
+    </div>
+  </section>
+  <Reviews items={homeReviews} />
+
+  <Awards />
+
+  <!-- FINAL CTA -->
+  <section class="band" aria-labelledby="help-h">
+    <div class="wrap">
+      <div class="cta" data-reveal>
+        <div>
+          <h2 id="help-h">Потрібна допомога у виборі авто?</h2>
+          <p>Розкажіть, яке авто шукаєте і на який бюджет розраховуєте — менеджер підбере варіанти з наявності або під замовлення з Європи чи США.</p>
+          <a class="cta__phone" href={tel(phones.main)}><b>{phones.main}</b><span>Пн–Сб 9:00–19:00, Нд 9:00–17:00</span></a>
+        </div>
+        <div class="lead-card" style="box-shadow:none">
+          <h3 style="font-size:19px">Отримайте підбірку авто</h3>
+          <LeadForm form="Головна: допомога у виборі" button="Отримати підбірку" extras={[{ name: 'wish', label: 'Яке авто шукаєте', type: 'text', placeholder: 'Напр., кросовер до $15 000, автомат' }]} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .hero { position: relative; padding-top: clamp(24px, 3vw, 40px); background: #fff; overflow: hidden; padding-bottom: 8px; }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: clamp(24px, 4vw, 56px); align-items: stretch; }
+  .hero__txt { padding-block: clamp(12px, 3vw, 40px) clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 22px; }
+  .hero__plate { align-self: flex-start; }
+  .hero h1 { font-size: clamp(38px, 5.6vw, 76px); max-width: 13ch; }
+  .hero__u { color: var(--red); white-space: nowrap; }
+  .intent { background: #fff; border: 1px solid var(--line); border-radius: var(--r-l); padding: 10px; box-shadow: var(--shadow-2); margin-top: 6px; }
+  .intent .seg { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .intent .seg button { padding: 11px 8px; font-size: 14.5px; }
+  .intent__panel { padding: 16px 8px 8px; }
+  .intent__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+  .intent .lead-form { margin-top: 0; }
+  .intent .lead-form .row2 { grid-template-columns: 1fr 1fr; }
+  .hero__media { position: relative; min-height: 520px; }
+  .hero__photo { position: absolute; inset: 0 calc(var(--gutter) * -1 - 20vw) 0 0; border-radius: var(--r-l) 0 0 var(--r-l); overflow: hidden; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+  .hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 60%; }
+  .hero__photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(15, 15, 17, 0) 50%, rgba(15, 15, 17, .45)); }
+  .hero__float { position: absolute; display: flex; align-items: center; gap: 12px; background: #fff; border-radius: var(--r); padding: 12px 16px; box-shadow: var(--shadow-3); text-decoration: none; }
+  .hero__float b { display: block; font: 800 15.5px/1.2 var(--display); }
+  .hero__float span { font-size: 13px; color: var(--muted); }
+  .hero__float--award { left: 2%; bottom: 120px; }
+  .hero__float--award img { width: 30px; height: auto; }
+  .hero__float--sale { left: 12%; bottom: 40px; transition: transform .25s var(--ease); }
+  .hero__float--sale:hover { transform: translateY(-3px); }
+  .hero__pct { width: 40px; height: 40px; border-radius: 8px; background: var(--red); color: #fff; display: grid; place-items: center; }
+  .hero__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; background: var(--night); color: #fff; border-radius: var(--r-l); position: relative; z-index: 2; margin-top: clamp(20px, 3vw, 36px); }
+  .hero__stats div { padding: clamp(18px, 2.4vw, 28px) clamp(16px, 2.4vw, 32px); border-left: 1px solid var(--night-line); display: flex; flex-direction: column-reverse; gap: 6px; }
+  .hero__stats div:first-child { border-left: 0; }
+  .hero__stats dt { color: var(--night-muted); font-size: 14px; }
+  .hero__stats dd { margin: 0; font: 800 clamp(28px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; }
+  .hero__stats dd small { font-size: .45em; letter-spacing: 0; color: var(--night-muted); font-weight: 600; }
+  @media (max-width: 1100px) { .intent__row { grid-template-columns: 1fr 1fr; } .intent__row .btn { grid-column: span 2; } }
+  @media (max-width: 960px) {
+    .hero { background: #fff; }
+    .hero__grid { grid-template-columns: minmax(0, 1fr); }
+    .hero__media { min-height: 0; aspect-ratio: 16 / 10; order: -1; margin-inline: calc(var(--gutter) * -1); }
+    .hero__photo { inset: 0; border-radius: 0; clip-path: none; }
+    .hero__float--award { display: none; }
+    .hero__float--sale { left: var(--gutter); bottom: 16px; }
+    .hero__stats { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+    .hero__stats div:nth-child(3) { border-left: 0; }
+    .hero__stats div:nth-child(n + 3) { border-top: 1px solid var(--night-line); }
+    .hero { padding-top: 0; }
+  }
+  @media (max-width: 560px) {
+    .intent .seg { grid-template-columns: 1fr; }
+    .intent__row { grid-template-columns: 1fr; }
+    .intent__row .btn { grid-column: auto; }
+    .intent .lead-form .row2 { grid-template-columns: 1fr; }
+  }
+
+  .svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .svc__i { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 4px 16px; padding: 26px 56px 26px 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-decoration: none; transition: background .25s var(--ease), color .25s; }
+  .svc__ic { grid-row: span 2; width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; background: var(--bg-2); transition: background .25s, color .25s; }
+  .svc__t { font: 700 18px/1.25 var(--display); letter-spacing: -.01em; align-self: end; }
+  .svc__d { font-size: 14.5px; color: var(--muted); line-height: 1.45; transition: color .25s; }
+  .svc__go { position: absolute; right: 20px; top: 24px; color: var(--muted-2); transition: transform .25s var(--ease), color .25s; }
+  .svc__i:hover { background: var(--night); color: #fff; }
+  .svc__i:hover .svc__ic { background: var(--red); color: #fff; }
+  .svc__i:hover .svc__d { color: var(--night-muted); }
+  .svc__i:hover .svc__go { color: #fff; transform: translate(3px, -3px); }
+  @media (max-width: 960px) { .svc { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .svc { grid-template-columns: 1fr; } .svc__i { padding: 20px 48px 20px 18px; } }
+
+  .quick-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 28px; }
+  .quick-links a.tag { text-decoration: none; padding: 9px 14px; font-size: 14px; border: 1px solid transparent; transition: border-color .2s, background .2s; }
+  .quick-links a.tag:hover { border-color: var(--ink); background: #fff; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 24px); }
+  .duo__i { position: relative; border-radius: var(--r-l); padding: clamp(24px, 3.5vw, 44px); display: flex; flex-direction: column; gap: 20px; overflow: hidden; color: #fff; min-height: 520px; }
+  .duo__i h2 { font-size: clamp(24px, 2.4vw, 32px); }
+  .duo__i p { color: rgba(255, 255, 255, .8); }
+  .duo__i--dark { background: var(--night); }
+  .duo__i--red { background: var(--red); }
+  .duo__i--red .kicker { color: #fff; }
+  .duo__i--red .kicker::before { background: #fff; }
+  .duo__img { margin-top: auto; width: 100%; max-height: 220px; object-fit: contain; }
+  @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } .duo__i { min-height: 0; } }
+</style>
+
+<script>
+  // Перемикач намірів (вкладки) і живий лічильник у швидкому пошуку.
+  const box = document.querySelector('[data-intent]');
+  if (box) {
+    const tabs = Array.from(box.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => { x.setAttribute('aria-selected', String(x === t)); document.getElementById(x.getAttribute('aria-controls')!)!.hidden = x !== t; });
+    }));
+    box.addEventListener('keydown', (e) => {
+      const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes((e as KeyboardEvent).key)) return;
+      const n = tabs[(i + ((e as KeyboardEvent).key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  }
+  const qs = document.querySelector<HTMLFormElement>('[data-quick-search]');
+  if (qs) {
+    const data: [string, number, string][] = JSON.parse(qs.dataset.cars!);
+    const label = qs.querySelector('[data-qs-label]')!;
+    const upd = () => {
+      const f = new FormData(qs);
+      const b = f.get('brand'), p = Number(f.get('priceMax')) || Infinity, c = f.get('city');
+      const n = data.filter(([br, pr, ci]) => (!b || br === b) && pr <= p && (!c || ci === c)).length;
+      label.textContent = n ? `Показати ${n} авто` : 'Підібрати під замовлення';
+    };
+    qs.addEventListener('change', upd);
+    qs.addEventListener('submit', (e) => {
+      const f = new FormData(qs);
+      Array.from(qs.elements).forEach((el) => { const s = el as HTMLSelectElement; if (s.name && !f.get(s.name)) s.disabled = true; });
+      setTimeout(() => Array.from(qs.elements).forEach((el) => ((el as HTMLSelectElement).disabled = false)), 0);
+      void e;
+    });
+  }
+</script>

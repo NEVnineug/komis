@@ -1,0 +1,89 @@
+---
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import LeadModal from '../components/LeadModal.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { company, branches, lead, socials, hours } from '../config';
+import { u } from '../lib/util';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  phone?: string;
+  jsonld?: object | object[];
+}
+const { title, description, image, noindex = false, phone, jsonld } = Astro.props;
+const fullTitle = title.includes('Komis Auto') ? title : `${title} — Komis Auto`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = image ? (image.startsWith('http') ? image : new URL(u(image), Astro.site).href) : new URL(u('/img/photo/showroom.webp'), Astro.site).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoDealer',
+  name: company.name,
+  url: new URL(u('/'), Astro.site).href,
+  logo: new URL(u('/img/brand/logo.svg'), Astro.site).href,
+  email: company.email,
+  telephone: '+380770747779',
+  sameAs: socials.map((s) => s.url),
+  department: branches.map((b) => ({
+    '@type': 'AutoDealer',
+    name: `${company.name} ${b.city}`,
+    telephone: b.phones.map((p) => '+38' + p.replace(/\D/g, '')),
+    address: { '@type': 'PostalAddress', streetAddress: b.address, addressLocality: b.city, addressCountry: 'UA' },
+    geo: { '@type': 'GeoCoordinates', latitude: b.geo.lat, longitude: b.geo.lng },
+    openingHours: ['Mo-Sa 09:00-19:00', 'Su 09:00-17:00'],
+  })),
+};
+void hours;
+---
+<!doctype html>
+<html lang="uk" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta name="theme-color" content="#0f0f11" />
+  <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="uk_UA" />
+  <meta property="og:site_name" content="Komis Auto" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preload" href={u('/img/brand/logo.svg')} as="image" />
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(org)} />
+  {jsonld && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+  <script is:inline define:vars={{ endpoint: lead.endpoint, email: company.email }}>
+    window.__KOMIS__ = { endpoint, email };
+  </script>
+  {lead.gtmId && (
+    <script is:inline define:vars={{ id: lead.gtmId }}>
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',id);
+    </script>
+  )}
+  <slot name="head" />
+</head>
+<body>
+  <Header />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+  <MobileBar phone={phone} />
+  <LeadModal />
+  <script>
+    import '../scripts/main.ts';
+  </script>
+</body>
+</html>

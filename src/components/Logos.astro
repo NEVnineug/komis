@@ -1,0 +1,8 @@
+---
+import { u } from '../lib/util';
+interface Props { items: { src: string; alt: string }[] }
+const { items } = Astro.props;
+---
+<div class="logos">
+  {items.map((l) => <div class="logos__i"><img src={u(l.src)} alt={l.alt} loading="lazy" decoding="async" /></div>)}
+</div>

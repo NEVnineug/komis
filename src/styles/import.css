@@ -144,3 +144,9 @@
 @media (max-width: 960px) { .imp-rel { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .imp-rel { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1100px) { .imp-ex--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .imp-stats b { font-size: 26px; }
+  .imp-stats div { padding: 18px 16px; }
+  .imp-vs b { font-size: 19px; }
+  .imp-vs > div { padding: 12px; }
+}

@@ -226,6 +226,7 @@ form.is-sent { display: none; }
 .nav__btn .ico { transition: transform .25s var(--ease); color: var(--muted); }
 .nav__item.is-open > .nav__btn .ico { transform: rotate(180deg); }
 .nav__btn--hot::after { content: attr(data-count); margin-left: 2px; padding: 3px 6px; border-radius: 5px; background: var(--red); color: #fff; font: 700 11.5px/1 var(--display); }
+.nav__item:has(.nav__btn--hot) { margin-right: 8px; }
 .mega { position: absolute; top: calc(100% + 8px); left: -12px; min-width: 360px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-3); padding: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s .2s; }
 .mega--wide { min-width: 640px; grid-template-columns: 1fr 1fr; }
 .mega--right { left: auto; right: -12px; }
@@ -242,12 +243,14 @@ form.is-sent { display: none; }
 .mega__feature h4 { font-size: 18px; }
 .mega__feature p { color: var(--night-muted); font-size: 14px; }
 .hdr__cta { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-.hdr__phone { display: grid; text-decoration: none; line-height: 1.15; text-align: right; }
+.hdr__phone { display: grid; flex: none; text-decoration: none; line-height: 1.15; text-align: right; }
 .hdr__phone b { font: 800 17px/1.1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
 .hdr__phone span { font-size: 12.5px; color: var(--muted); }
 .burger { display: none; width: 46px; height: 46px; border: 1.5px solid var(--line-2); border-radius: var(--r-s); background: #fff; place-items: center; }
 .hdr__phone span { white-space: nowrap; }
 @media (max-width: 1480px) { .hdr__phone span { display: none; } }
+.hdr__cta > .btn { flex: none; }
+@media (max-width: 1480px) { .nav__btn { padding: 0 7px; font-size: 14px; } .nav { gap: 2px; } }
 @media (max-width: 1200px) { .hdr__phone { display: none; } }
 @media (max-width: 1060px) {
   .nav, .hdr__cta .btn { display: none; }

@@ -16,10 +16,12 @@ interface Props {
   noindex?: boolean;
   phone?: string;
   jsonld?: object | object[];
+  /** Шлях канонічної сторінки, якщо відрізняється від поточної (напр. для сторінок-перенаправлень). */
+  canonicalPath?: string;
 }
-const { title, description, image, noindex = false, phone, jsonld } = Astro.props;
+const { title, description, image, noindex = false, phone, jsonld, canonicalPath } = Astro.props;
 const fullTitle = title.includes('Komis Auto') ? title : `${title} — Komis Auto`;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const canonical = new URL(canonicalPath ? u(canonicalPath) : Astro.url.pathname, Astro.site).href;
 const ogImage = image ? (image.startsWith('http') ? image : new URL(u(image), Astro.site).href) : new URL(u('/img/photo/showroom.webp'), Astro.site).href;
 
 const org = {

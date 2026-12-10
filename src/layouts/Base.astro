@@ -20,6 +20,8 @@ interface Props {
   canonicalPath?: string;
 }
 const { title, description, image, noindex = false, phone, jsonld, canonicalPath } = Astro.props;
+// Превʼю на GitHub Pages не індексується пошуковиками.
+const isPreview = Astro.site?.hostname.endsWith('github.io') ?? false;
 const fullTitle = title.includes('Komis Auto') ? title : `${title} — Komis Auto`;
 const canonical = new URL(canonicalPath ? u(canonicalPath) : Astro.url.pathname, Astro.site).href;
 const ogImage = image ? (image.startsWith('http') ? image : new URL(u(image), Astro.site).href) : new URL(u('/img/photo/showroom.webp'), Astro.site).href;
@@ -52,7 +54,7 @@ void hours;
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {noindex && <meta name="robots" content="noindex" />}
+  {(noindex || isPreview) && <meta name="robots" content="noindex" />}
   <meta name="theme-color" content="#0f0f11" />
   <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
   <meta property="og:type" content="website" />

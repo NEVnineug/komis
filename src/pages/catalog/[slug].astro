@@ -53,7 +53,7 @@ const descr = `${title} у Komis Auto (${c.city}): ${[c.mileage != null && km(c.
 ---
 <Base title={`${title} — ${money(c.price)}, ${c.city}`} description={descr} image={c.img} jsonld={jsonld}>
   <div class="wrap" style="padding-top:18px">
-    <Breadcrumbs items={[{ href: u('/catalog/'), label: 'Авто в наявності' }, { href: u(`/catalog/?brand=${encodeURIComponent(c.brand)}`), label: c.brand }, { label: title }]} />
+    <Breadcrumbs items={[{ href: '/catalog/', label: 'Авто в наявності' }, { href: `/catalog/?brand=${encodeURIComponent(c.brand)}`, label: c.brand }, { label: title }]} />
   </div>
 
   <section class="pd wrap">

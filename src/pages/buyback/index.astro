@@ -1,0 +1,206 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Steps from '../../components/Steps.astro';
+import Faq from '../../components/Faq.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { u } from '../../lib/util';
+import { phones, tel } from '../../config';
+
+const years = Array.from({ length: 2023 - 2000 + 1 }, (_, i) => String(2023 - i));
+const carExtras = [
+  { name: 'car_model', label: 'Марка / модель', placeholder: 'Напр., Skoda Octavia', half: true },
+  { name: 'car_year', label: 'Рік випуску', type: 'select' as const, options: ['Оберіть рік', ...years], half: true },
+  { name: 'car_mileage', label: 'Пробіг, км', placeholder: 'Напр., 180 000', half: true },
+  { name: 'city', label: 'Місто', type: 'select' as const, options: ['Хмельницький', 'Вінниця', 'Тернопіль', 'Інше місто'], half: true },
+];
+
+const benefits = [
+  { i: 'Banknote', t: 'Продаж у день звернення', d: 'Гроші — одразу після підписання договору купівлі-продажу з компанією.' },
+  { i: 'Clock', t: 'Економія вашого часу', d: 'Не потрібно складати оголошення, показувати авто кілька разів на день і відповідати на дзвінки покупців.' },
+  { i: 'TrendingUp', t: 'До 80–90% ринкової вартості', d: 'Співпрацюючи з нами, ви можете отримати до 80–90% від ринкової вартості вашого авто.' },
+  { i: 'SearchCheck', t: 'Реальна оцінка', d: 'Наші спеціалісти мають великий стаж у викупі авто та постійно стежать за моделями, комплектаціями й ринковими цінами — тому можемо запропонувати кращу ціну.' },
+  { i: 'Truck', t: 'Легкові та вантажні авто', d: 'Викуповуємо вживані легкові та вантажні автомобілі з 2000 року випуску.' },
+  { i: 'ShieldCheck', t: 'Офіційна угода', d: 'Договір з Komis Auto має юридичну силу. Ми несемо повну відповідальність за всі послуги, які надають наші представники.' },
+];
+const whatCars = [
+  { i: 'Car', t: 'Вживані', d: 'Легкові та вантажні — по всій Україні.' },
+  { i: 'BadgeCheck', t: 'Розмитнені', d: 'На українських номерах.' },
+  { i: 'FileCheck2', t: 'Юридично чисті', d: 'Без кредитів, застав та обтяжень.' },
+  { i: 'CalendarRange', t: 'З 2000 по 2023 рік', d: 'Не старше 2000 року випуску.' },
+];
+const factors = ['Технічний стан', 'Зовнішній вигляд і стан салону', 'Наявність пошкоджень кузова', 'Пробіг', 'Рік виробництва', 'Попит на ринку на цю модель'];
+const faq = [
+  { q: 'Як розраховується вартість авто?', a: 'До 90% від ринкової вартості — залежно від технічного та візуального стану.' },
+  { q: 'У яких містах відбувається викуп авто?', a: 'Працюємо по всій Україні.' },
+  { q: 'Які машини ви купуєте?', a: 'Легкові та вантажні з 2000 року, розмитнені, на українських номерах.' },
+  { q: 'Які документи потрібні для продажу авто?', a: 'Паспорт, ІПН, техпаспорт.' },
+  { q: 'Як швидко відбувається викуп авто?', a: 'Протягом 1 години.' },
+  { q: 'У якій валюті ви розраховуєтеся?', a: 'У будь-якій валюті, в якій вам зручно: долари, євро, гривня.' },
+];
+---
+<Base
+  title="Викуп авто та Trade-In у Хмельницькому, Вінниці, Тернополі"
+  description="Швидкий викуп вживаних авто з 2000 року: до 80–90% ринкової вартості, гроші в день звернення, офіційний договір. Обмін авто за програмою Trade-In у Komis Auto."
+>
+  <PageHero
+    crumbs={[{ label: 'Викуп авто та Trade-In' }]}
+    chips={['Авто на ходу від 2000 року', 'Легкові та вантажні']}
+    title="Швидко викупимо ваше авто"
+    sub="Отримайте від 80% до 90% ринкової вартості. Оцінка, договір і гроші — в день звернення."
+    list={['Продаж за 1 годину — без оголошень і показів', 'Розрахунок у доларах, євро або гривні', 'Офіційний договір купівлі-продажу з компанією']}
+    bg="/img/photo/trade-in.webp"
+    form="Викуп авто: заявка (hero)"
+    formTitle="Заявка на викуп"
+    formSub="Розкажіть про авто — експерт назве суму викупу і домовиться про огляд."
+    button="Дізнатися суму викупу"
+    extras={carExtras}
+  />
+
+  <section class="band" aria-labelledby="bb-ben">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Чому продають нам</span><h2 id="bb-ben">Вигідно, швидко й без клопоту</h2></div></div>
+      <div class="feat-grid">
+        {benefits.map((b) => (
+          <div class="feat" data-reveal>
+            <span class="feat__ic"><Icon name={b.i} size={24} /></span>
+            <h3>{b.t}</h3>
+            <p>{b.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--gray" aria-labelledby="bb-cars">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Умови</span><h2 id="bb-cars">Які авто ми викуповуємо</h2></div></div>
+      <div class="bb-req">
+        {whatCars.map((c, i) => (
+          <div class="bb-req__i" data-reveal={String(i * 60)}>
+            <Icon name={c.i} size={26} />
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="bb-how">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">3 кроки</span><h2 id="bb-how">Як продати авто через викуп</h2></div>
+        <a class="btn" href="#form">Залишити заявку<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+      </div>
+      <Steps cols={3} items={[
+        { t: 'Заявка', d: 'Ви телефонуєте або залишаєте заявку на сайті. Експерт уточнює деталі, називає суму викупу і призначає зустріч у зручному для вас місці.' },
+        { t: 'Огляд', d: 'Експерт приїжджає оглянути авто, перевіряє відповідність заявленому та обговорює з вами умови.' },
+        { t: 'Оплата', d: 'Оформлюємо документи, знімаємо авто з обліку і передаємо вам усю обумовлену суму.' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="band band--tight band--gray" aria-labelledby="bb-price">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Оцінка</span>
+        <h2 id="bb-price">Від чого залежить сума викупу</h2>
+        <p class="lead">Після заявки оцінювач ретельно оглядає авто та вивчає документи. Вартість розраховується з урахуванням таких факторів:</p>
+        <p class="muted">Ми купуємо авто незалежно від стану та марки. Після узгодження ціни представник компанії та власник укладають договір купівлі-продажу.</p>
+      </div>
+      <ol class="numlist" data-reveal>
+        {factors.map((f) => <li>{f}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="trade-in" aria-labelledby="bb-ti">
+    <div class="wrap">
+      <div class="bb-ti">
+        <div class="bb-ti__txt stack">
+          <span class="kicker">Trade-In</span>
+          <h2 id="bb-ti">Обміняйте своє авто на наше — з доплатою</h2>
+          <p>За програмою Trade-In ви обмінюєте свій автомобіль на авто з нашого майданчика з доплатою з будь-якої сторони — залежно від моделі та технічного стану. Приймаємо авто вітчизняного та закордонного виробництва.</p>
+          <h3>Умови обміну</h3>
+          <ul class="checklist">
+            <li><Icon name="Check" size={20} stroke={2.5} /><span>Ваше авто у задовільному технічному стані</span></li>
+            <li><Icon name="Check" size={20} stroke={2.5} /><span>Є свідоцтво про реєстрацію, а у власника — документи чи довіреність на авто</span></li>
+            <li><Icon name="Check" size={20} stroke={2.5} /><span>Власник має паспорт громадянина та ІПН</span></li>
+          </ul>
+          <div class="btn-row">
+            <a class="btn" href={u('/catalog/')}>Обрати авто для обміну<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+            <button class="btn btn--outline-light" type="button" data-lead data-lead-form="Trade-In: оцінка" data-lead-title="Оцінка авто для Trade-In" data-lead-sub="Залиште номер — оцінимо ваше авто й підберемо варіанти обміну." data-lead-btn="Оцінити моє авто">Оцінити моє авто</button>
+          </div>
+        </div>
+        <div class="bb-ti__img"><img src={u('/img/photo/trade-in.webp')} alt="Обмін авто за програмою Trade-In у Komis Auto" width="900" height="394" loading="lazy" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--tight band--gray" aria-labelledby="bb-docs">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Документи</span>
+        <h2 id="bb-docs">Що взяти з собою</h2>
+        <p class="lead">Мінімум паперів — решту оформлення беремо на себе. Гарантуємо прозорість процедури та дотримання всіх юридичних формальностей.</p>
+      </div>
+      <ul class="bb-docs" data-reveal>
+        <li><Icon name="IdCard" size={24} /><span>Паспорт</span></li>
+        <li><Icon name="Hash" size={24} /><span>ІПН</span></li>
+        <li><Icon name="FileText" size={24} /><span>Техпаспорт</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <Faq items={faq}>
+    <p class="muted">Не знайшли відповідь? Зателефонуйте:</p>
+    <a class="link" href={tel(phones.main)}><Icon name="Phone" size={16} />{phones.main}</a>
+  </Faq>
+
+  <Cta title="Потрібно продати автомобіль?" text="Зверніться зараз і отримайте максимальну суму за своє авто." form="Викуп авто: CTA" button="Передзвоніть мені" />
+
+  <section class="band band--tight" style="padding-top:0">
+    <div class="wrap bb-also">
+      <a href={u('/buybackeurope/')} class="bb-also__i"><Icon name="Globe" size={22} /><span><b>Авто на українських номерах у Європі?</b><small>Викупимо в Польщі, Чехії та інших країнах ЄС</small></span><Icon name="ArrowRight" size={18} /></a>
+      <a href={u('/commission/')} class="bb-also__i"><Icon name="Store" size={22} /><span><b>Хочете продати дорожче?</b><small>Поставте авто на комісійний майданчик</small></span><Icon name="ArrowRight" size={18} /></a>
+    </div>
+  </section>
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .bb-req { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .bb-req__i { background: #fff; border-radius: var(--r-l); padding: clamp(20px, 2.4vw, 28px); border-top: 3px solid var(--red); display: grid; gap: 10px; align-content: start; }
+  .bb-req__i .ico { color: var(--red); }
+  .bb-req__i h3 { font-size: 18px; }
+  .bb-req__i p { color: var(--muted); font-size: 15px; }
+  .bb-ti { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--night); color: #fff; border-radius: var(--r-l); overflow: hidden; }
+  .bb-ti__txt { padding: clamp(26px, 4vw, 52px); }
+  .bb-ti__txt h3 { font-size: 18px; margin-top: 26px; }
+  .bb-ti__txt p { color: var(--night-muted); }
+  .bb-ti__txt .checklist { margin-top: 14px; }
+  .bb-ti__txt .checklist li { color: #e7e7ea; }
+  .bb-ti__txt .btn-row { margin-top: 28px; }
+  .bb-ti__txt .kicker { color: #fff; }
+  .bb-ti__txt .kicker::before { background: var(--red); }
+  .bb-ti__img { position: relative; min-height: 260px; }
+  .bb-ti__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+  .bb-docs { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .bb-docs li { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: var(--r-m); padding: 18px 20px; font: 700 18px/1.2 var(--display); }
+  .bb-docs .ico { color: var(--red); }
+  .bb-also { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bb-also__i { display: flex; align-items: center; gap: 14px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--r-l); text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+  .bb-also__i:hover { border-color: var(--ink); box-shadow: var(--shadow-1); }
+  .bb-also__i > .ico:first-child { color: var(--red); flex: none; }
+  .bb-also__i span { flex: 1; }
+  .bb-also__i b { display: block; font-size: 16px; }
+  .bb-also__i small { color: var(--muted); font-size: 14px; }
+  @media (max-width: 1024px) { .bb-req { grid-template-columns: 1fr 1fr; } .bb-ti { grid-template-columns: 1fr; } .bb-ti__img { min-height: 220px; order: -1; } .bb-ti__img img { clip-path: none; } }
+  @media (max-width: 640px) { .bb-req { grid-template-columns: 1fr; } .bb-also { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { body:has(.bb-req) .phero .row2 { grid-template-columns: 1fr 1fr; } body:has(.bb-req) .phero .row2 .field > span { font-size: 13px; } }
+</style>

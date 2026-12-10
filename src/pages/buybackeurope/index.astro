@@ -1,0 +1,168 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Steps from '../../components/Steps.astro';
+import Faq from '../../components/Faq.astro';
+import Cta from '../../components/Cta.astro';
+import Reviews from '../../components/Reviews.astro';
+import Branches from '../../components/Branches.astro';
+import { u } from '../../lib/util';
+import { phones, tel, messengers } from '../../config';
+import { reviews } from '../../data/reviews';
+
+const years = Array.from({ length: 2023 - 2000 + 1 }, (_, i) => String(2023 - i));
+const carExtras = [
+  { name: 'car_model', label: 'Марка / модель', placeholder: 'Напр., Renault Megane', half: true },
+  { name: 'car_year', label: 'Рік (з 2000 р.)', type: 'select' as const, options: ['Оберіть рік', ...years], half: true },
+  { name: 'car_mileage', label: 'Пробіг', placeholder: 'Напр., 210 000 км', half: true },
+  { name: 'country', label: 'Країна', placeholder: 'Напр., Польща', half: true },
+  { name: 'city', label: 'Місто', placeholder: 'Де зараз авто', half: true },
+  { name: 'messenger', label: 'Де зручніше спілкуватися', type: 'select' as const, options: ['Viber', 'WhatsApp', 'Telegram', 'Телефонний дзвінок'], half: true },
+];
+const benefits = [
+  { i: 'Banknote', t: 'Продаж у день звернення', d: 'Гроші — одразу після підписання договору купівлі-продажу з компанією.' },
+  { i: 'MapPinned', t: 'Продаж прямо з дому', d: 'Ми приїдемо до вас у будь-яку точку Європи — вам нікуди не потрібно їхати.' },
+  { i: 'TrendingUp', t: 'До 80–90% ринкової вартості', d: 'Співпрацюючи з нами, ви можете отримати до 80–90% від ринкової вартості вашого авто.' },
+  { i: 'ShieldCheck', t: 'Швидко та надійно', d: 'Ввозимо авто в Україну протягом 3 днів, далі знімаємо з обліку — тож у вас не буде проблем із законом.' },
+  { i: 'Car', t: 'Будь-яка марка й модель', d: 'Викуповуємо вживані авто в будь-якому стані, будь-якого року випуску і марки.' },
+  { i: 'FileCheck2', t: 'Документи — на нас', d: 'Вам не потрібно турбуватися про підготовку документів: договір купівлі-продажу оформлюємо в Європі.' },
+];
+const whatCars = [
+  { i: 'Car', t: 'Вживані', d: 'По всій Європі — у будь-якому стані, будь-якого року та марки.' },
+  { i: 'Wallet', t: 'Різний ціновий діапазон', d: 'Бюджетний, середній та преміум-клас.' },
+  { i: 'FileCheck2', t: 'Юридично чисті', d: 'Без кредитів, застав та обтяжень.' },
+  { i: 'BadgeCheck', t: 'На українських номерах', d: 'Без обмежень у реєстраційних діях.' },
+];
+const countries = ['Австрія', 'Бельгія', 'Болгарія', 'Греція', 'Данія', 'Естонія', 'Ірландія', 'Іспанія', 'Італія', 'Кіпр', 'Латвія', 'Литва', 'Люксембург', 'Мальта', 'Нідерланди', 'Німеччина', 'Польща', 'Португалія', 'Румунія', 'Словаччина', 'Словенія', 'Угорщина', 'Фінляндія', 'Франція', 'Хорватія', 'Чехія', 'Швеція'];
+const factors = ['Технічний стан', 'Зовнішній вигляд і стан салону', 'Наявність пошкоджень кузова', 'Пробіг', 'Рік виробництва', 'Попит на ринку на цю модель'];
+const faq = [
+  { q: 'Які автомобілі ви купуєте?', a: 'На українських номерах, без обмежень у реєстраційних діях.' },
+  { q: 'Де в Європі ви купуєте авто?', a: 'Продати своє авто можна в будь-якій країні Європейського Союзу.' },
+  { q: 'Як відбувається процес продажу?', a: 'Ви надсилаєте фото у Viber, Telegram або WhatsApp. Ми робимо попередню оцінку за фото та інформацією від вас. Потім приїжджаємо, і якщо все відповідає заявленому — платимо узгоджену суму. Оформлюємо договір купівлі-продажу, а в Україні перереєструємо нового власника.' },
+  { q: 'Чи потрібно їхати на огляд до вас?', a: 'Ні, не потрібно — ми приїжджаємо до вас самі.' },
+  { q: 'Як відбувається розрахунок?', a: 'При викупі авто в Європі ми розраховуємося готівкою в будь-якій валюті: євро, долар, злоті, крони.' },
+];
+---
+<Base
+  title="Викуп авто на українських номерах у Європі — Польща, Чехія, ЄС"
+  description="Викупимо ваше авто на українських номерах у будь-якій країні ЄС: приїдемо до вас, договір у Європі, готівка в будь-якій валюті, до 80–90% ринкової вартості."
+>
+  <PageHero
+    crumbs={[{ href: '/buyback/', label: 'Викуп авто' }, { label: 'Викуп авто в Європі' }]}
+    chips={['Польща', 'Чехія', 'інші країни ЄС']}
+    title="Швидко викупимо ваше авто в Європі"
+    sub="Тільки авто на українських номерах. Приїдемо до вас, оформимо договір на місці й розрахуємося готівкою."
+    list={['До 80–90% від ринкової вартості', 'Попередня оцінка за фото у Viber, Telegram або WhatsApp', 'Розрахунок у євро, доларах, злотих чи кронах']}
+    bg="/img/photo/transport.webp"
+    form="Викуп авто в Європі: заявка (hero)"
+    formTitle="Заявка на викуп авто"
+    formSub="Вкажіть авто та країну — зв’яжемося в зручному месенджері."
+    button="Отримати оцінку"
+    extras={carExtras}
+  />
+
+  <section class="band" aria-labelledby="be-ben">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Переваги</span><h2 id="be-ben">Продайте авто, не повертаючись в Україну</h2></div></div>
+      <div class="feat-grid">
+        {benefits.map((b) => (
+          <div class="feat" data-reveal>
+            <span class="feat__ic"><Icon name={b.i} size={24} /></span>
+            <h3>{b.t}</h3>
+            <p>{b.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--gray" aria-labelledby="be-cars">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Умови</span><h2 id="be-cars">Які авто ми викуповуємо</h2></div></div>
+      <div class="be-req">
+        {whatCars.map((c, i) => (
+          <div class="be-req__i" data-reveal={String(i * 60)}>
+            <Icon name={c.i} size={26} />
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+          </div>
+        ))}
+      </div>
+      <div class="be-geo" data-reveal>
+        <div class="be-geo__h"><Icon name="Globe" size={22} /><b>Працюємо в усіх країнах ЄС</b></div>
+        <ul>{countries.map((c) => <li>{c}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="be-how">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">3 кроки</span><h2 id="be-how">Як продати авто в Європі</h2></div>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href={messengers.viber}><Icon name="Viber" size={18} />Надіслати фото у Viber</a>
+          <a class="btn" href="#form">Залишити заявку<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+        </div>
+      </div>
+      <Steps cols={3} items={[
+        { t: 'Заявка', d: 'Ви телефонуєте або залишаєте заявку на сайті. Експерт уточнює деталі, називає суму викупу і призначає зустріч у зручному для вас місці.' },
+        { t: 'Огляд', d: 'Експерт приїжджає оглянути авто, перевіряє відповідність заявленому та обговорює з вами умови.' },
+        { t: 'Оплата', d: 'Оформлюємо документи, знімаємо авто з обліку і передаємо всю обумовлену суму готівкою прямо на місці.' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="band band--tight band--gray" aria-labelledby="be-docs">
+    <div class="wrap split be-split">
+      <div class="stack">
+        <span class="kicker">Документи</span>
+        <h2 id="be-docs">Документи для продажу</h2>
+        <p class="lead">Автовикуп у Європі — офіційна процедура, яка оформлюється згідно із законодавством.</p>
+        <ul class="be-docs">
+          <li><Icon name="IdCard" size={22} /><span>Паспорт громадянина України</span></li>
+          <li><Icon name="Hash" size={22} /><span>ІПН платника податків</span></li>
+          <li><Icon name="FileText" size={22} /><span>Техпаспорт на автомобіль</span></li>
+          <li><Icon name="Stamp" size={22} /><span>Генеральна довіреність — якщо авто придбане за гендовіреністю</span></li>
+        </ul>
+      </div>
+      <div class="stack" data-reveal>
+        <span class="kicker">Оцінка</span>
+        <h2>Від чого залежить сума</h2>
+        <p class="muted">Оцінювач ретельно оглядає авто й вивчає документи. На вартість впливають:</p>
+        <ol class="numlist">{factors.map((f) => <li>{f}</li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  <Reviews items={reviews.buybackEu} title="Відгуки клієнтів, які продали авто в Європі" gray={false} />
+
+  <Faq items={faq}>
+    <p class="muted">Залишилися питання? Напишіть або зателефонуйте:</p>
+    <a class="link" href={tel(phones.main)}><Icon name="Phone" size={16} />{phones.main}</a>
+  </Faq>
+
+  <Cta title="Потрібно продати автомобіль у Європі?" text="Гарантуємо прозорість процедури та дотримання всіх юридичних формальностей. Зверніться зараз — і отримайте максимально можливу суму." form="Викуп авто в Європі: CTA" button="Передзвоніть мені" dark />
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .be-req { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .be-req__i { background: #fff; border-radius: var(--r-l); padding: clamp(20px, 2.4vw, 28px); border-top: 3px solid var(--eu); display: grid; gap: 10px; align-content: start; }
+  .be-req__i .ico { color: var(--eu); }
+  .be-req__i h3 { font-size: 18px; }
+  .be-req__i p { color: var(--muted); font-size: 15px; }
+  .be-geo { margin-top: clamp(16px, 2vw, 24px); background: var(--eu); color: #fff; border-radius: var(--r-l); padding: clamp(20px, 3vw, 32px); display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .be-geo__h { display: flex; gap: 10px; align-items: center; font: 700 18px/1.25 var(--display); }
+  .be-geo__h .ico { color: #ffcc00; flex: none; }
+  .be-geo ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .be-geo li { padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, .12); font-size: 14px; font-weight: 550; }
+  .be-split { align-items: start; }
+  .be-docs { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+  .be-docs li { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: var(--r-m); padding: 16px 18px; font-weight: 600; }
+  .be-docs .ico { color: var(--red); flex: none; }
+  @media (max-width: 1024px) { .be-req { grid-template-columns: 1fr 1fr; } .be-geo { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .be-req { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { body:has(.be-req) .phero .row2 { grid-template-columns: 1fr 1fr; } body:has(.be-req) .phero .row2 .field > span { font-size: 13px; } }
+</style>

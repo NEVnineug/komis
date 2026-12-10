@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Faq from '../../components/Faq.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import { u } from '../../lib/util';
+import { phones, tel } from '../../config';
+
+const how = [
+  { t: 'Надайте пакет документів', no: 'Самостійно складати та подавати оголошення', i: 'FileText' },
+  { t: 'Узгодьте ціну', no: 'Витрачати гроші на рекламу, діагностику та можливий ремонт автомобіля', i: 'BadgeDollarSign' },
+  { t: 'Підтвердіть продаж', no: 'Спілкуватися з потенційними покупцями', i: 'Handshake' },
+];
+const process = ['Встановлення ринкової вартості', 'Підписання договору комісії та акта приймання-передачі', 'Постановка автомобіля на автомайданчик', 'Швидка та вигідна реалізація авто', 'Отримання грошей за продаж'];
+const faq = [
+  { q: 'Які умови приймання на комісію авто з пробігом?', a: 'На комісію приймаються легкові автомобілі та мікроавтобуси, а також транспортні засоби з дефектами. Постановка авто на майданчик займає мінімум часу, тож зовсім скоро ви зможете отримати гроші за його реалізацію.' },
+  { q: 'Які документи потрібні для комісійного продажу?', a: '<p>Паспорт, ідентифікаційний код, технічний паспорт на автомобіль, свідоцтво про реєстрацію, сервісна книжка або документ, що підтверджує сервісну історію авто (якщо діє гарантія).</p><p>Договір продажу укладається між власником і покупцем. Якщо ви не є власником автомобіля, потрібна генеральна довіреність. Між власником і комісійним магазином укладається договір відповідального зберігання та акт приймання транспортного засобу на продаж.</p><p>Щоб докладніше дізнатися про особливості угоди, приходьте до нашого салону або телефонуйте менеджеру.</p>' },
+  { q: 'Які авто не будуть прийняті на комісійний майданчик?', a: '<p>Автомобіль не приймається на комісію, якщо він під арештом, власник не може надати повний комплект документів, авто не пройшло митне оформлення або змінені номери кузова.</p><p>Автомобілі на майданчику Komis Auto пройшли повну перевірку на прозорість документів — тому купувати вживане авто в комісійному магазині безпечніше.</p>' },
+  { q: 'Чим ми кращі за інші комісійні майданчики?', a: '<ul><li>Максимально швидкий продаж за вигідною ціною — процес займає менше місяця.</li><li>Безкоштовна оцінка ринкової вартості.</li><li>Безкоштовна діагностика автомобіля.</li><li>Постановка авто на майданчик, що охороняється.</li><li>Повна консультація потенційних покупців.</li><li>Юридично прозоре оформлення угоди.</li></ul>' },
+];
+---
+<Base
+  title="Комісійний майданчик — продаж вживаних авто на комісії"
+  description="Поставте авто на комісійний майданчик Komis Auto: безкоштовна оцінка й діагностика, охоронюваний майданчик, пошук покупців і юридично прозоре оформлення угоди."
+>
+  <PageHero
+    crumbs={[{ href: '/buyback/', label: 'Продати авто' }, { label: 'Комісійний майданчик' }]}
+    title="Продамо ваше авто на комісійному майданчику"
+    sub="Ви отримуєте ринкову ціну — а пошук покупців, показ і оформлення беремо на себе."
+    list={['Продаж вживаних транспортних засобів', 'Діагностика та підготовка автомобіля до продажу', 'Пошук та консультація покупців', 'Допомога в оформленні угоди']}
+    bg="/img/photo/showroom.webp"
+    form="Комісійний майданчик: заявка (hero)"
+    formTitle="Виставити авто на продаж"
+    formSub="Залиште номер — менеджер розповість умови та запросить на оцінку."
+    button="Хочу продати авто"
+    extras={[{ name: 'car_model', label: 'Ваше авто (необов’язково)', placeholder: 'Марка, модель, рік' }]}
+  />
+
+  <section class="band" aria-labelledby="cm-how">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">3 кроки</span><h2 id="cm-how">Як продати авто через комісію</h2><p class="lead">Від вас — лише три дії. Усе інше робимо ми.</p></div></div>
+      <ol class="cm-how">
+        {how.map((s, i) => (
+          <li class="cm-how__i" data-reveal={String(i * 80)}>
+            <span class="cm-how__n">0{i + 1}</span>
+            <Icon name={s.i} size={28} />
+            <h3>{s.t}</h3>
+            <p><span>Вам не доведеться:</span> {s.no.charAt(0).toLowerCase() + s.no.slice(1)}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band band--gray" aria-labelledby="cm-why">
+    <div class="wrap split cm-split">
+      <div class="stack">
+        <span class="kicker">Чому комісійний майданчик</span>
+        <h2 id="cm-why">Зручно, вигідно та швидко</h2>
+        <p class="lead">Ми самостійно проводимо діагностику, усі розрахунки та пропонуємо оптимальну ринкову вартість. Шукаємо й консультуємо покупців, допомагаємо з документами.</p>
+        <p>Фахівці професійно оцінюють авто й точно визначають ринкову вартість. Якщо ціна встановлена правильно, авто на комісії надовго не затримуються.</p>
+      </div>
+      <div class="cm-time" data-reveal>
+        <Icon name="Clock" size={30} />
+        <h3>Економія вашого часу</h3>
+        <p>Комісійний майданчик — для тих, хто не хоче витрачати весь вільний час на продаж старого авто. Цінуєте час і хочете швидко та вигідно продати машину — звертайтеся: ви отримаєте повний комплекс послуг із продажу.</p>
+        <ul class="checklist">
+          <li><Icon name="Check" size={20} stroke={2.5} /><span>Безкоштовна оцінка ринкової вартості</span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span>Безкоштовна діагностика автомобіля</span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span>Майданчик, що охороняється</span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span>Продаж — менше ніж за місяць</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="cm-proc">
+    <div class="wrap split cm-split">
+      <div class="stack">
+        <span class="kicker">Процес</span>
+        <h2 id="cm-proc">Як ми ставимо авто на комісію</h2>
+        <p class="lead">Прозоро на кожному етапі — з договором комісії та актом приймання-передачі.</p>
+        <div class="btn-row">
+          <a class="btn" href="#form">Залишити заявку<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--ghost" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+        </div>
+      </div>
+      <ol class="numlist" data-reveal>{process.map((p) => <li>{p}</li>)}</ol>
+    </div>
+  </section>
+
+  <section class="band band--tight" style="padding-top:0">
+    <div class="wrap"><div class="cm-alt">
+      <div>
+        <h3>Потрібні гроші вже сьогодні?</h3>
+        <p class="muted">Викупимо ваше авто за 1 годину — до 80–90% ринкової вартості.</p>
+      </div>
+      <a class="btn btn--dark" href={u('/buyback/')}>Терміновий викуп авто<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+    </div></div>
+  </section>
+
+  <Faq items={faq} title="Часті запитання про комісійний продаж" />
+
+  <Cta title="Бажаєте виставити свій автомобіль на майданчик?" text="Зателефонуйте або залиште номер — розповімо умови та призначимо оцінку." form="Комісійний майданчик: CTA" button="Передзвоніть мені" />
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .cm-how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .cm-how__i { position: relative; border: 1px solid var(--line); border-radius: var(--r-l); padding: clamp(22px, 2.6vw, 32px); display: grid; gap: 12px; align-content: start; overflow: hidden; }
+  .cm-how__i > .ico { color: var(--red); }
+  .cm-how__n { position: absolute; right: 18px; top: 10px; font: 800 56px/1 var(--display); color: var(--bg-2); letter-spacing: -.04em; z-index: -1; }
+  .cm-how__i { isolation: isolate; }
+  .cm-how__i h3 { font-size: 20px; }
+  .cm-how__i p { color: var(--muted); font-size: 15.5px; }
+  .cm-how__i p span { display: block; color: var(--ink); font-weight: 650; font-size: 14px; margin-bottom: 2px; }
+  .cm-split { align-items: start; }
+  .cm-time { background: var(--night); color: #fff; border-radius: var(--r-l); padding: clamp(24px, 3vw, 36px); display: grid; gap: 14px; }
+  .cm-time > .ico { color: var(--red); }
+  .cm-time p { color: var(--night-muted); }
+  .cm-time .checklist li { color: #e7e7ea; }
+  .cm-alt { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap; border: 1.5px dashed var(--line-2); border-radius: var(--r-l); padding: clamp(18px, 2.4vw, 28px) clamp(20px, 3vw, 36px); }
+  .cm-alt h3 { font-size: 20px; }
+  @media (max-width: 900px) { .cm-how { grid-template-columns: 1fr; } }
+</style>

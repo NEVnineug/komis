@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import CarCard from '../../components/CarCard.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import { cars, u, plural } from '../../lib/util';
+import { company, phones, tel, branches } from '../../config';
+
+const khm = cars.filter((c) => c.city === 'Хмельницький');
+const teaser = khm.slice(0, 8);
+const khmBranch = branches[0];
+const adv = [
+  { i: 'ShieldCheck', t: 'Офіційно', d: 'Укладаємо угоду за короткий термін. Komis Auto — офіційне ТОВ, тому ми несемо повну відповідальність за всі послуги та угоди.' },
+  { i: 'Wrench', t: 'Якісно', d: 'Авто виставляється на майданчик тільки після повного техогляду — у задовільному технічному стані.' },
+  { i: 'FileCheck2', t: 'Прозоро', d: 'Фізична чи юридична особа, що купує вживане авто через нашу компанію, може бути впевнена в «чистій» історії автомобіля.' },
+  { i: 'Landmark', t: 'Кредит', d: 'Можливість оформити кредит на купівлю авто у будь-якому банку.', href: '/credit/' },
+];
+---
+<Base
+  title="Продаж вживаних авто в Хмельницькому — автомайданчик і комісійний майданчик"
+  description={`Продаж перевірених вживаних авто в Хмельницькому: ${khm.length} авто в наявності на автомайданчику Komis Auto, Вінницьке шосе, 23. Техогляд, «чиста» історія, кредит у будь-якому банку.`}
+>
+  <PageHero
+    crumbs={[{ href: '/catalog/', label: 'Купити авто' }, { label: 'Продаж вживаних авто' }]}
+    chips={['Автобазар', 'Автомайданчик', 'Комісійний майданчик']}
+    title="Продаж вживаних авто в Хмельницькій області"
+    sub={`${khm.length} ${plural(khm.length, 'автомобіль', 'автомобілі', 'автомобілів')} у наявності на майданчику в Хмельницькому. Кожне авто пройшло техогляд — його можна перевірити на будь-якій СТО за вашим вибором.`}
+    stats={company.stats.map((s) => ({ v: s.value + (s.unit ? ' ' + s.unit : ''), l: s.label }))}
+    bg="/img/photo/showroom.webp"
+    form="Продаж авто: підбір (hero)"
+    formTitle="Допоможемо з вибором"
+    formSub="Розкажіть, яке авто шукаєте — менеджер підбере варіанти з майданчика."
+    button="Підібрати авто"
+    extras={[{ name: 'wish', label: 'Яке авто шукаєте', placeholder: 'Марка, бюджет, тип кузова' }]}
+  />
+
+  <section class="band" aria-labelledby="sl-adv">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Наші переваги</span><h2 id="sl-adv">Купуйте вживане авто без ризиків</h2></div></div>
+      <div class="sl-adv">
+        {adv.map((a, i) => {
+          const Tag = a.href ? 'a' : 'div';
+          return (
+            <Tag class="sl-adv__i" href={a.href ? u(a.href) : undefined} data-reveal={String(i * 60)}>
+              <span class="feat__ic"><Icon name={a.i} size={24} /></span>
+              <h3>{a.t}{a.href && <Icon name="ArrowUpRight" size={18} />}</h3>
+              <p>{a.d}</p>
+            </Tag>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--gray" aria-labelledby="sl-cars">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Автомобілі в наявності</span><h2 id="sl-cars">Зараз на майданчику в Хмельницькому</h2></div>
+        <a class="link" href={u('/catalog/?city=Хмельницький')}>Усі {khm.length} авто в Хмельницькому<Icon name="ArrowRight" size={16} /></a>
+      </div>
+      <div class="cars sl-cars" style="--cols:4">{teaser.map((c, i) => <CarCard car={c} eager={i < 2} />)}</div>
+      <div class="sl-more">
+        <a class="btn btn--dark btn--lg" href={u('/catalog/')}>Перейти до каталогу — {cars.length} авто<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="sl-about">
+    <div class="wrap split sl-split">
+      <div class="stack">
+        <span class="kicker">Komis Auto — ваш надійний партнер</span>
+        <h2 id="sl-about">Прозора угода та ввічливий сервіс</h2>
+        <p class="lead">Купуючи вживане авто, не варто довіряти першому-ліпшому неперевіреному ресурсу чи продавцям, які можуть приховати неприємні подробиці про машину.</p>
+        <p>Komis Auto вже 10 років допомагає клієнтам купити вживане авто в Хмельницькому. В автосалоні — широкий вибір авто різних моделей. Усі вони пройшли технічний огляд, тож ви можете бути впевнені в їхньому робочому стані та відсутності серйозних дефектів. Обране авто можна перевірити на будь-якій СТО за вашим вибором.</p>
+        <p>В автосалоні працюють автомайданчик і <a href={u('/commission/')}>комісійний майданчик</a>.</p>
+      </div>
+      <div class="sl-visit" data-reveal>
+        <img src={u('/img/photo/showroom.webp')} alt="Автомайданчик Komis Auto в Хмельницькому" width="960" height="640" loading="lazy" />
+        <div class="sl-visit__b">
+          <span class="tag tag--red">Чекаємо на огляд</span>
+          <b>{khmBranch.address}</b>
+          <span class="muted">{khmBranch.note}, Хмельницький</span>
+          <div class="btn-row">
+            <a class="btn btn--sm btn--dark" href={khmBranch.routeUrl} target="_blank" rel="noopener"><Icon name="Navigation" size={16} />Маршрут</a>
+            <a class="btn btn--sm btn--ghost" href={tel(phones.sales)}><Icon name="Phone" size={16} />{phones.sales}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--tight" style="padding-top:0" aria-labelledby="sl-credit">
+    <div class="wrap">
+      <div class="sl-credit">
+        <div class="stack">
+          <span class="kicker">Кредит на авто</span>
+          <h2 id="sl-credit">Кредит на вживане авто через будь-який банк</h2>
+          <p>Komis Auto пропонує кредит на вживане авто через будь-який банк — від 19% річних у гривні, терміном до 5 років, без обов’язкового КАСКО.</p>
+          <div class="btn-row">
+            <a class="btn btn--light" href={u('/credit/')}>Умови кредиту<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+            <a class="btn btn--outline-light" href={u('/leasing/')}>Лізинг</a>
+          </div>
+        </div>
+        <img src={u('/img/photo/kia-komis.webp')} alt="" width="1007" height="600" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <Cta title="Потрібна допомога у виборі авто?" text="Зателефонуйте у відділ продажу — підберемо авто під ваш бюджет і розповімо про кредит та Trade-In." phone={phones.sales} form="Продаж авто: CTA" button="Передзвоніть мені" dark />
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .sl-adv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+  .sl-adv__i { display: grid; gap: 12px; align-content: start; padding: clamp(20px, 2.4vw, 28px); border: 1px solid var(--line); border-radius: var(--r-l); text-decoration: none; color: inherit; transition: border-color .2s, box-shadow .2s; }
+  a.sl-adv__i:hover { border-color: var(--ink); box-shadow: var(--shadow-1); }
+  .sl-adv__i h3 { font-size: 19px; display: flex; gap: 6px; align-items: center; }
+  .sl-adv__i h3 .ico { color: var(--red); }
+  .sl-adv__i p { color: var(--muted); font-size: 15px; }
+  .sl-more { text-align: center; margin-top: clamp(24px, 3vw, 36px); }
+  .sl-split { align-items: start; }
+  .sl-split p a { color: var(--red-700); font-weight: 600; }
+  .sl-visit { border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .sl-visit img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .sl-visit__b { padding: 20px 22px 22px; display: grid; gap: 6px; justify-items: start; }
+  .sl-visit__b b { font: 700 20px/1.2 var(--display); margin-top: 6px; }
+  .sl-visit__b .btn-row { margin-top: 10px; }
+  .sl-credit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; background: var(--red); color: #fff; border-radius: var(--r-l); padding: clamp(26px, 4vw, 48px); overflow: hidden; }
+  .sl-credit .kicker { color: #fff; }
+  .sl-credit .kicker::before { background: #fff; }
+  .sl-credit p { color: rgba(255, 255, 255, .88); }
+  .sl-credit img { width: 100%; height: auto; border-radius: var(--r-m); }
+  @media (max-width: 860px) { .sl-cars { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(260px, 80%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); } .sl-cars > * { scroll-snap-align: start; } }
+  @media (max-width: 1024px) { .sl-adv { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { .sl-credit { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .sl-adv { grid-template-columns: 1fr; } }
+</style>

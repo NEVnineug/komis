@@ -4,7 +4,7 @@ const { items, cols } = Astro.props;
 ---
 <ol class="steps" style={`--n:${cols ?? Math.min(items.length, 4)}`}>
   {items.map((s, i) => (
-    <li class="step" data-reveal={String(i * 80)} style={i >= (cols ?? 4) ? 'margin-top:36px' : ''}>
+    <li class="step" data-reveal={String(i * 80)}>
       <div class="step__n"></div>
       <div><h3>{s.t}</h3>{s.d && <p set:html={s.d} />}</div>
     </li>

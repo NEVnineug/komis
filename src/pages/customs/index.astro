@@ -1,0 +1,303 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import Reviews from '../../components/Reviews.astro';
+import Faq from '../../components/Faq.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import { u } from '../../lib/util';
+import { phones, tel } from '../../config';
+import { reviews } from '../../data/reviews';
+import '../../styles/import.css';
+
+const Y = new Date().getFullYear();
+const years = Array.from({ length: 21 }, (_, i) => Y - i);
+const volumes = Array.from({ length: 58 }, (_, i) => (0.8 + i * 0.1).toFixed(1));
+
+const steps: { n: string; t: string; d: string; list?: string[]; after?: string }[] = [
+  { n: '1', t: 'Паспорт та ІПН', d: 'Ви приходите до нас з паспортом та ІПН власника авто.' },
+  { n: '2', t: 'Договір', d: 'Укладаємо договір на надання брокерських послуг.' },
+  { n: '3', t: 'Картка акредитації', d: 'Брокер робить картку акредитації суб’єкта ЗЕД. Без договору та картки брокер не може представляти ваші інтереси в митних органах.' },
+  { n: '4', t: 'Підготовка до розмитнення', d: 'Після покупки авто брокер збирає документи, щоб авто могло заїхати в Україну під розмитнення:', list: ['договір купівлі-продажу авто (купча)', 'тех. паспорт на авто', 'авто обов’язково має бути зняте з обліку в країні реєстрації'] },
+  { n: '5', t: 'Тип доставки', d: 'Ви повідомляєте, яким чином авто приїде в Україну:', list: ['своїм ходом', 'автовозом / лафетою'] },
+  { n: '6', t: 'Пункт пропуску', d: 'Повідомляєте брокеру, через який пункт пропуску в’їде авто, та надаєте документи:', list: ['паспорт водія авто та ІПН', 'чинний закордонний паспорт', 'доручення на водія від власника', 'держ. номер автовозу / лафети (якщо авто не їде своїм ходом)'] },
+  { n: '7', t: 'Розрахунок митних платежів', d: 'Отримавши дані та документи, брокер розраховує митні платежі для успішного розмитнення.' },
+  { n: '8', t: 'Оплата за розмитнення', d: 'Власник авто вносить кошти через банк на рахунок митниці.' },
+  { n: '9', t: 'Декларація для пункту пропуску', d: 'Брокер оформляє попередню декларацію та ЗДП (загальну декларацію прибуття) для безперешкодного ввезення авто.', after: 'Після перетину кордону авто має бути доставлене на внутрішню митницю призначення не пізніше 10 днів.' },
+  { n: '10', t: 'Транспортна сертифікація', d: 'Сертифікат потрібен для МВС при постановці авто на облік:', list: ['якщо в тех. паспорті прописаний клас ЄВРО — сертифікація після розмитнення', 'якщо не прописаний — перед розмитненням'] },
+  { n: '11', t: 'Експертні висновки та фінальна декларація', d: 'За потреби проводяться експертизи: календарний рік виготовлення, експертна оцінка, ємність електроакумулятора (для електромобілів). Після цього брокер готує остаточну митну декларацію — ваш автомобіль розмитнений.' },
+];
+
+const faq = [
+  { q: 'Як порахувати вартість розмитнення?', a: 'Орієнтовну вартість розмитнення можна дізнатися за допомогою нашого <a href="#calc">митного калькулятора</a>.' },
+  { q: 'Які фактори впливають на кінцеву вартість розмитнення?', a: 'Оціночна вартість транспортного засобу, рік виробництва автомобіля, тип двигуна (бензиновий чи дизельний) та об’єм двигуна.' },
+  { q: 'Скільки часу потрібно, щоб розмитнити авто?', a: '1 година з моменту прийняття митної декларації до бази митного органу.' },
+  { q: 'Чи можу я скористатися послугами брокера, якщо доставкою чи купівлею зі США/ЄС займалися інші компанії?', a: 'Так, звичайно.' },
+  { q: 'Чи можуть виникнути додаткові платежі після затвердження фінальної суми?', a: 'Якщо ми ведемо вас від початку і до кінця — сума є постійною і незмінною.' },
+  { q: 'Чи впливає країна, звідки привезли машину, на вартість розмитнення?', a: 'Чим далі країна, з якої доставлявся автомобіль, тим більша сума доставки, яка зазначається в митній декларації. Відповідно, ця ціна впливає на вартість митних платежів.' },
+  { q: 'Чи є обмеження на ввезення та розмитнення автомобілів?', a: 'Вантажні автомобілі — не нижче категорії ЄВРО-5, легкові — не нижче ЄВРО-2.' },
+  { q: 'Які документи потрібні для розмитнення автомобіля?', a: '<ul><li>договір купівлі-продажу (рахунок-фактура) між власником за технічним паспортом та особою, на яку проводитиметься митне оформлення;</li><li>технічний паспорт на транспортний засіб — транзитний, виписаний на покупця або обов’язково з відміткою про зняття з обліку в країні реєстрації;</li><li>якщо вартість автомобіля понад 1000 €, у більшості країн ЄС слід оформити експортну митну декларацію типу «EX» для вивезення авто за межі ЄС;</li><li>ідентифікаційний код особи, на яку проводитиметься митне оформлення;</li><li>паспорт громадянина України (ст. 1–2 та прописка) особи, на яку проводитиметься митне оформлення;</li><li>сертифікат відповідності транспортного засобу (за потреби робиться після перетину кордону; список центрів сертифікації можемо надати) або довідка про екологічний клас (можна замовити у нас);</li><li>назва пункту пропуску, через який авто заїжджатиме в Україну.</li></ul>' },
+];
+---
+<Base
+  title="Розмитнення авто — послуги митного брокера, калькулятор"
+  description="Розмитнення авто з Європи та США з брокером Komis Auto: 15 років досвіду, 1 година на оформлення, жодної відмови. 500+ розмитнених авто. Калькулятор мита, акцизу та ПДВ."
+>
+  <PageHero
+    crumbs={[{ label: 'Послуги' }, { label: 'Розмитнення / брокер' }]}
+    chips={['Податки', 'ПДВ', 'Акциз', 'Мито']}
+    title="Розмитнення авто, ввезеного з-за кордону"
+    sub="Власний митний брокер з ліцензією: розрахуємо платежі, підготуємо документи й оформимо декларацію — швидко та з якомога меншими витратами."
+    list={[
+      'Досвід роботи нашого брокера — <b>15 років</b>',
+      '<b>1 година</b> — з моменту прийняття декларації до бази',
+      'Жодної відмови у розмитненні авто',
+    ]}
+    form="Розмитнення: hero"
+    formTitle="Консультація митного брокера"
+    formSub="Залиште номер — брокер розрахує платежі та розповість, які документи потрібні."
+    button="Отримати консультацію"
+    extras={[{ name: 'car_info', label: 'Авто (необов’язково)', type: 'text', placeholder: 'Марка, рік, двигун, звідки' }]}
+  />
+
+  <!-- STATS -->
+  <section class="band band--tight" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="imp-stats" data-reveal>
+        <div><b>500<span>+</span></b><small>розмитнених авто</small></div>
+        <div><b>1200<span>+</span></b><small>підписаних декларацій</small></div>
+        <div><b>10<span>+</span></b><small>країн</small></div>
+        <div><b>1 000 000<span>+</span></b><small>вартість усіх авто</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADVANTAGES -->
+  <section class="band band--tight" aria-labelledby="adv-h">
+    <div class="wrap">
+      <h2 id="adv-h" class="sr-only">Наші переваги</h2>
+      <div class="imp-cards imp-cards--3">
+        <article class="imp-card" data-reveal><div class="imp-card__h"><span class="feat__ic"><Icon name="Award" size={24} /></span><h3>Досвід</h3></div><p>Досвід роботи нашого брокера — 15 років.</p></article>
+        <article class="imp-card" data-reveal="80"><div class="imp-card__h"><span class="feat__ic"><Icon name="Timer" size={24} /></span><h3>Швидкість</h3></div><p>1 година — стільки займає розмитнення авто з прийняття митної декларації до бази.</p></article>
+        <article class="imp-card" data-reveal="160"><div class="imp-card__h"><span class="feat__ic"><Icon name="BadgeCheck" size={24} /></span><h3>Гарантія успіху 100%</h3></div><p>У нас не було жодної відмови у розмитненні авто.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="band band--gray" id="calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="imp-calc-head">
+        <div class="sh__txt">
+          <span class="kicker">Митний калькулятор</span>
+          <h2 id="calc-h">Розрахуйте вартість розмитнення авто</h2>
+          <p class="lead">Акциз, мито та ПДВ для бензинових і дизельних авто — в євро.</p>
+        </div>
+      </div>
+      <div class="calc imp-calc" data-cust-calc>
+        <form class="calc__in" onsubmit="return false">
+          <label class="field">
+            <span>Ціна авто, €</span>
+            <input class="input" type="number" name="price" min="500" step="100" value="5000" inputmode="numeric" />
+          </label>
+          <div class="row2">
+            <label class="field">
+              <span>Рік випуску</span>
+              <select class="select" name="year">
+                {years.map((y, i) => <option value={y} selected={y === Y - 20}>{i === years.length - 1 ? `${y} і старше` : y}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>Об’єм двигуна, л</span>
+              <select class="select" name="volume">
+                {volumes.map((v) => <option value={v} selected={v === '1.6'}>{v}</option>)}
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <span>Тип палива</span>
+            <div class="seg" role="group" aria-label="Тип палива" data-seg="fuel">
+              <button type="button" aria-pressed="true" data-v="Бензин">Бензин</button>
+              <button type="button" aria-pressed="false" data-v="Дизель">Дизель</button>
+            </div>
+          </div>
+          <div class="imp-calc__assume">
+            Базова ставка акцизу: бензин — 50 € (до 3,0 л), дизель — 75 € (до 3,5 л) за 1 л об’єму, помножена на коефіцієнт віку авто (до 15). Для більших двигунів ставка — 100 € та 150 € відповідно. Електромобілі розраховуються окремо — зверніться до брокера.
+          </div>
+        </form>
+        <div class="calc__out" aria-live="polite">
+          <div class="calc__total"><span>Орієнтовна сума митних платежів</span><b data-o="total">—</b></div>
+          <dl class="calc__rows">
+            <div><dt>Акциз <small data-o="k"></small></dt><dd data-o="acciz"></dd></div>
+            <div><dt>Мито <small>10%</small></dt><dd data-o="muto"></dd></div>
+            <div><dt>ПДВ <small>20%</small></dt><dd data-o="pdv"></dd></div>
+          </dl>
+          <p class="calc__note">*Калькулятор надає приблизну вартість розмитнення. Точну суму розрахує брокер з урахуванням вартості доставки та документів.</p>
+          <button class="btn btn--lg btn--block" type="button" data-lead data-calc-cta data-lead-form="Розмитнення: калькулятор" data-lead-title="Точний розрахунок від брокера" data-lead-sub="Брокер перевірить розрахунок і підкаже, які документи підготувати." data-lead-img={u('/img/photo/transport.webp')} data-lead-btn="Отримати розрахунок">Отримати точний розрахунок<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIAL OFFER -->
+  <section class="band band--tight">
+    <div class="wrap">
+      <div class="imp-promo" data-reveal>
+        <div class="imp-promo__big">−10% <span style="color:var(--night-muted);font-size:.6em">/</span> −20%</div>
+        <div>
+          <h2>Спеціальна пропозиція</h2>
+          <p>Знижка 10% при замовленні від 2-х авто, знижка 20% — від 5-ти авто.</p>
+        </div>
+        <a class="btn btn--light" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROKER -->
+  <section class="band" aria-labelledby="br-h">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack">
+        <span class="kicker">Послуги брокера</span>
+        <h2 id="br-h">Розмитнення авто в Хмельницькому з ліцензованим брокером</h2>
+        <p class="lead">Розмитнення — обов’язкова процедура легалізації авто, ввезеного з-за кордону. Зв’язатися з брокером потрібно ще до того, як авто буде ввезено в Україну: процес складний і має багато нюансів митного законодавства.</p>
+        <p>Komis Auto супроводжує клієнтів від початку співпраці до доставки авто: допомагаємо з розмитненням і постановкою на внутрішні номери. Послуга надається на підставі угоди між клієнтом і брокером. Брокер надає повну консультаційну допомогу, скорочує час проходження всіх етапів легалізації та оформлює необхідні експертизи. Ціна послуг доступна та прозора — ви знаєте, за що платите.</p>
+        <a class="imp-doc" href={u('/docs/Vityag-z-reyestru-mitnih-brokeriv.pdf')} target="_blank" rel="noopener">
+          <span class="imp-doc__ic">PDF</span>
+          <span><b>Витяг з реєстру митних брокерів</b><small>Брокерська ліцензія — підтвердження легальної діяльності</small></span>
+          <Icon name="Download" size={20} />
+        </a>
+      </div>
+      <div class="stack">
+        <div class="imp-card">
+          <h3>Від чого залежить вартість розмитнення</h3>
+          <ul>
+            <li>оціночна вартість транспортного засобу;</li>
+            <li>рік виробництва автомобіля;</li>
+            <li>тип двигуна (бензиновий чи дизельний);</li>
+            <li>об’єм двигуна.</li>
+          </ul>
+          <p>Ці параметри визначають розмір податків: ПДВ, акцизного збору та ввізного мита.</p>
+        </div>
+        <div class="imp-card">
+          <h3>Ставки, які варто знати</h3>
+          <ul>
+            <li><b>Електрокари.</b> З 2018 року на них не сплачують ввізне мито та ПДВ. Сума акцизу залежить від ємності батареї.</li>
+            <li><b>Бензинові та дизельні авто</b> з об’ємом двигуна до 3000 см³ та 3500 см³ відповідно — базова ставка 50 € для перших і 75 € для других.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EU vs USA -->
+  <section class="band band--gray" aria-labelledby="diff-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Важливо знати</span><h2 id="diff-h">Розмитнення авто з Європи та США: у чому різниця</h2></div></div>
+      <div class="imp-cards">
+        <article class="imp-card" data-reveal>
+          <div class="imp-card__h"><span class="feat__ic"><Icon name="Ship" size={24} /></span><h3>Авто з США</h3></div>
+          <ul>
+            <li>В американських тех. паспортах недостатньо даних для правильного розмитнення, тому перед ним проводиться обов’язкова сертифікація та експертна оцінка.</li>
+            <li>Законодавство обмежує розмитнення авто з США, придбаних у фізичних чи юридичних осіб, — крім відкритих аукціонів, таких як Copart та IAAI.</li>
+          </ul>
+          <a class="link" href={u('/from-usa/')}>Пригін авто з США<Icon name="ArrowRight" size={16} /></a>
+        </article>
+        <article class="imp-card" data-reveal="80">
+          <div class="imp-card__h"><span class="feat__ic"><Icon name="Globe" size={24} /></span><h3>Авто з Європи</h3></div>
+          <ul>
+            <li>З автомобілями з Європи таких проблем немає.</li>
+            <li>Придбати авто в Європі можна як у фізичних, так і в юридичних осіб.</li>
+          </ul>
+          <a class="link" href={u('/from-eu/')}>Пригін авто з Європи<Icon name="ArrowRight" size={16} /></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURT STORY -->
+  <section class="band band--tight" aria-labelledby="court-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Судова історія</span>
+        <h2 id="court-h">Ви заплатите стільки, скільки потрібно. Жодним доларом більше</h2>
+      </div>
+      <blockquote class="imp-quote" data-reveal>
+        <p>Якось митний орган призначив суму за розмитнення авто більшу, ніж потрібно. Ми з клієнтом не погодилися з таким рішенням, подали судовий позов і <b>виграли справу — митниця повернула надлишок</b>.</p>
+        <p>Довіряючи розмитнення нашій компанії, ви можете бути впевнені в чесності та професійному підході нашого фахівця.</p>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="band band--gray" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">11 етапів</span><h2 id="how-h">Етапи роботи</h2><p class="lead">Від першої зустрічі з паспортом та ІПН — до остаточної митної декларації.</p></div>
+        <button class="btn" type="button" data-lead data-lead-form="Розмитнення: етапи" data-lead-title="Консультація митного брокера" data-lead-sub="Залиште номер — брокер розповість, з чого почати." data-lead-btn="Отримати консультацію">Почати з консультації<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+      </div>
+      <ol class="steps cust-steps" style="--n:4">
+        {steps.map((s, i) => (
+          <li class="step" data-reveal={String((i % 4) * 80)}>
+            <div class="step__n"></div>
+            <div>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+              {s.list && <ul>{s.list.map((l) => <li>{l}</li>)}</ul>}
+              {s.after && <p style="margin-top:8px">{s.after}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Reviews items={reviews.customs} title="Відгуки про роботу нашого брокера" gray={false} />
+
+  <Faq items={faq} sub="Не знайшли відповіді? Зателефонуйте — брокер проконсультує безкоштовно.">
+    <a class="btn btn--dark" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+  </Faq>
+
+  <Cta title="Потрібно розмитнити авто?" text="Розрахуємо митні платежі, підготуємо документи та оформимо декларацію." form="Розмитнення: CTA" />
+  <Branches gray />
+</Base>
+
+<style is:global>
+  @media (min-width: 961px) { .cust-steps { row-gap: 40px; } }
+  @media (min-width: 961px) and (max-width: 1100px) { .cust-steps { --n: 2 !important; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-cust-calc]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const fmt = (n: number) => Math.trunc(n).toLocaleString('uk-UA').replace(/\s/g, ' ') + ' €';
+    const out = (k: string, v: string) => root.querySelectorAll(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
+    let fuel = 'Бензин';
+    const calc = () => {
+      const price = Math.max(0, Number((form.elements.namedItem('price') as HTMLInputElement).value) || 0);
+      const year = Number((form.elements.namedItem('year') as HTMLSelectElement).value);
+      const vol = Number((form.elements.namedItem('volume') as HTMLSelectElement).value);
+      const age = Math.min(15, Math.max(1, new Date().getFullYear() - year - 1));
+      const rate = fuel === 'Дизель' ? (vol <= 3.5 ? 75 : 150) : (vol <= 3 ? 50 : 100);
+      const acciz = age * vol * rate;
+      const muto = price * 0.1;
+      const pdv = (price + muto + acciz) * 0.2;
+      const total = acciz + pdv + muto;
+      out('acciz', fmt(acciz)); out('muto', fmt(muto)); out('pdv', fmt(pdv)); out('total', fmt(total));
+      out('k', `${rate} € × ${vol} л × ${age}`);
+      const cta = root.querySelector<HTMLElement>('[data-calc-cta]')!;
+      cta.dataset.leadCar = `Розмитнення: ${price} €, ${year} р., ${fuel.toLowerCase()} ${vol} л`;
+      cta.dataset.leadMeta = `Митні платежі орієнтовно ${fmt(total)}`;
+    };
+    root.querySelector('[data-seg="fuel"]')!.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button'); if (!b) return;
+      fuel = b.dataset.v!;
+      b.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      calc();
+    });
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    calc();
+  }
+</script>

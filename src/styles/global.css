@@ -358,7 +358,7 @@ a.feat h3 { display: inline-flex; gap: 8px; align-items: center; }
 a.feat:hover h3 { color: var(--red); }
 
 /* ---------- steps ---------- */
-.steps { list-style: none; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 0; counter-reset: s; position: relative; }
+.steps { list-style: none; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 36px 0; counter-reset: s; position: relative; }
 .step { counter-increment: s; position: relative; padding: 0 22px 0 0; }
 .step__n { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .step__n::before { content: counter(s); width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; font: 800 16px/1 var(--display); }

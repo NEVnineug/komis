@@ -161,7 +161,7 @@ const usd = (n: number) => '$' + n.toLocaleString('uk-UA').replace(/\s/g, ' ');
         <div class="sh__txt"><span class="kicker">Реальні угоди</span><h2 id="ex-h">Приклади цін на авто з Америки</h2><p class="lead">На фото — ціна покупки в США, у підписі — вартість під ключ.</p></div>
         <a class="btn" href="#calc">Безкоштовно розрахувати вартість<Icon name="ArrowRight" size={18} class="ico--go" /></a>
       </div>
-      <div class="imp-ex">
+      <div class="imp-ex imp-ex--5">
         {examples.map(([f, name, p]) => (
           <figure data-reveal>
             <img src={u(`/img/examples/usa/${f}.webp`)} alt={`Авто з США: ${name}`} width="300" height="300" loading="lazy" decoding="async" />

@@ -80,7 +80,7 @@ const uaSelect = UA.map(([n, la, lo]) => ({ label: n, v: val(n, la, lo) }));
 const fromList = p.kind === 'eu' ? 'eu' : 'ua';
 const toList = p.kind === 'evac' ? 'eu' : 'ua';
 const def = { eu: { from: 'Варшава (Польща)', to: 'Хмельницький' }, evac: { from: 'Хмельницький', to: 'Варшава (Польща)' }, ua: { from: 'Київ', to: 'Хмельницький' } }[p.kind];
-const maxCars = p.bulkRate ? 5 : 3;
+const maxCars = p.bulkRate ? 4 : 3;
 const steps = [
   { t: 'Зв’язок', d: 'Ви зв’язуєтесь з нашим менеджером з логістики' },
   { t: 'Прорахунок', d: 'Ми робимо прорахунок на основі ваших документів' },
@@ -163,7 +163,7 @@ const fleet = [
             <span id={`tr-n-${p.kind}`}>Кількість авто</span>
             <div class="seg tr-seg" role="radiogroup" aria-labelledby={`tr-n-${p.kind}`}>
               {Array.from({ length: maxCars }, (_, i) => i + 1).map((n) => (
-                <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} aria-pressed={n === 1 ? 'true' : 'false'} data-n={n}>{n}</button>
+                <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} aria-pressed={n === 1 ? 'true' : 'false'} data-n={n}>{n}{p.bulkRate && n === maxCars ? '+' : ''}</button>
               ))}
             </div>
           </div>
@@ -286,7 +286,7 @@ const fleet = [
     .tr-adv--5 > *:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
     .tr-adv--5 > *:not(:nth-child(5n + 1)) { padding-left: clamp(18px, 2.4vw, 30px); border-left: 1px solid var(--line); }
   }
-  @media (max-width: 900px) { .tr-steps .step { margin-top: 0 !important; } }
+  @media (max-width: 960px) { .tr-steps .step { margin-top: 0 !important; } }
   @media (max-width: 1024px) { .tr-intro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 860px) { .tr-promo { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 860px) { .tr-adv { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tr-adv > * { padding-left: 0 !important; border-left: 0 !important; } .tr-adv > *:nth-child(2n) { padding-left: 18px !important; border-left: 1px solid var(--line) !important; } }
@@ -315,17 +315,18 @@ const fleet = [
     function calc() {
       const fv = from.value, tv = to.value;
       const r = rates.find((x) => x.n === n);
-      const km = r ? r.km : bulk ? bulk.perCar * n : 0;
+      // 4+ авто: знижка 20%, вартість розраховує менеджер індивідуально.
+      const km = r ? r.km : 0;
       const note = r ? r.note : bulk?.note;
-      o('n').textContent = String(n);
-      o('km').textContent = '$' + (Number.isInteger(km * 100) ? String(+km.toFixed(2)) : km.toFixed(1));
+      o('n').textContent = r ? String(n) : `${n}+`;
+      o('km').textContent = r ? '$' + String(+km.toFixed(2)) : 'індивідуально';
       const disc = o('disc');
       disc.hidden = !note; disc.textContent = note || '';
-      if (!fv || !tv) {
+      if (!fv || !tv || !r) {
         o('total').innerHTML = '<span style="font-size:.5em">індивідуально</span>';
         o('route').textContent = [fv ? parse(fv).name : 'інше місто', tv ? parse(tv).name : 'інше місто'].join(' → ');
-        o('dist').textContent = 'уточнить менеджер';
-        cta.dataset.leadMeta = `Маршрут: ${o('route').textContent} · ${n} авто`;
+        o('dist').textContent = fv && tv && parse(fv).name !== parse(tv).name ? `≈ ${Math.round(hav(parse(fv), parse(tv)) * factor / 10) * 10} км` : 'уточнить менеджер';
+        cta.dataset.leadMeta = `Маршрут: ${o('route').textContent} · ${o('n').textContent} авто`;
         return;
       }
       const a = parse(fv), b = parse(tv);

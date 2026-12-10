@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { u } from '../../lib/util';
+const target = u('/customs/#calc');
+---
+<Base title="Митний калькулятор розмитнення авто" description="Калькулятор розмитнення авто Komis Auto: акциз, мито та ПДВ. Калькулятор тепер на сторінці послуг митного брокера." noindex>
+  <meta http-equiv="refresh" content={`0; url=${target}`} />
+  <section class="band err-page">
+    <div class="wrap stack" style="max-width:640px">
+      <span class="kicker" style="justify-content:center">Митний калькулятор</span>
+      <h1 style="font-size:clamp(28px,4vw,44px)">Калькулятор розмитнення переїхав</h1>
+      <p class="lead" style="margin-inline:auto">Розрахувати акциз, мито та ПДВ можна на сторінці послуг митного брокера.</p>
+      <div class="btn-row" style="justify-content:center"><a class="btn btn--lg" href={target}>Перейти до калькулятора<Icon name="ArrowRight" size={18} class="ico--go" /></a></div>
+    </div>
+  </section>
+  <script is:inline define:vars={{ target }}>location.replace(target);</script>
+</Base>

@@ -1,0 +1,231 @@
+---
+/**
+ * Спільний шаблон сторінок «Договір купівлі-продажу» (Хмельницький / Вінниця).
+ * Файл у теці з «_» — Astro не створює для нього маршрут.
+ */
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Cta from '../../components/Cta.astro';
+import { branches, hours, tel } from '../../config';
+import { u } from '../../lib/util';
+
+interface Props {
+  branchId: 'khm' | 'vin';
+  cityIn: string; // «в Хмельницькому» / «у Вінниці»
+  price: string;
+  phone: string;
+  chips: string[];
+  bg: string;
+  valuation: string;
+  seo: { title: string; description: string };
+}
+const p = Astro.props;
+const b = branches.find((x) => x.id === p.branchId)!;
+const form = `Договір купівлі-продажу (${b.city})`;
+const amenities = [
+  { i: 'Coffee', t: 'Кава, чай, wi-fi, сканер, принтер' },
+  { i: 'MapPin', t: 'Зручне місце розташування' },
+  { i: 'Baby', t: 'Дитячий куточок' },
+  { i: 'CreditCard', t: 'Можливість оплати карткою' },
+  { i: 'Fuel', t: 'Документи на ГАЗ' },
+  { i: 'Wrench', t: 'Дозволи на переобладнання авто' },
+  { i: 'Building2', t: 'Допомога в реєстрації авто в Сервісних центрах МВС' },
+  { i: 'FileCheck2', t: 'Внесення договорів купівлі-продажу в реєстр МВС' },
+];
+const minuses = [
+  'Офіси, які не викликають довіри, та сумнівна правомірність укладання угоди',
+  'Оформлення договорів некваліфікованими працівниками без відповідних дозволів та права підпису',
+  'Ніяких гарантій',
+  'Завищена ціна',
+  'Шахрайські схеми',
+  'Очікування по 2–4 години',
+  'Порушення законодавчих норм при укладанні договорів купівлі-продажу',
+  'Договори купівлі-продажу виписують у салоні авто «на коліні»',
+];
+const pluses = [
+  `Оформлення за 20 хвилин, без вихідних — ${p.price}`,
+  'Дешевше, швидше та без черги, ніж у нотаріуса чи сервісному центрі МВС',
+  'Сертифікований персонал',
+  'Гарантія правомірності укладання договору',
+  'Сертифікація Сервісного центру МВС як комісійного автомагазину',
+  'Внесення договорів купівлі-продажу в реєстр МВС',
+];
+const lead = { 'data-lead': '', 'data-lead-form': form, 'data-lead-title': 'Записатися на оформлення договору', 'data-lead-sub': `${b.city}, ${b.address}. Оформлення за 20 хвилин — ${p.price}.`, 'data-lead-btn': 'Записатися' };
+---
+<Base title={p.seo.title} description={p.seo.description}>
+  <PageHero
+    crumbs={[{ label: 'Послуги' }, { label: `Договір купівлі-продажу — ${b.city}` }]}
+    title={`Договір купівлі-продажу авто ${p.cityIn}`}
+    sub={`Оформимо договір купівлі-продажу (довідку-рахунок, біржовий договір) у нашому автосалоні: ${b.address}.`}
+    chips={p.chips}
+    stats={[{ v: p.price, l: 'Вартість' }, { v: '20 хв', l: 'Оформлення' }, { v: 'Без вихідних', l: 'Графік, 9:00–19:00' }]}
+    bg={p.bg}
+    form={form}
+    formTitle="Записатися на оформлення"
+    formSub="Залиште номер — узгодимо зручний час, щоб ви не чекали."
+    button="Записатися"
+  >
+    <div slot="after" class="btn-row dg-hero__links">
+      <a class="dg-hero__phone" href={tel(p.phone)}><Icon name="Phone" size={18} />{p.phone}</a>
+      <a class="btn btn--light" href={u('/docs/Contract-of-Sale.pdf')} target="_blank" rel="noopener"><Icon name="Download" size={18} />Завантажити приклад договору</a>
+    </div>
+  </PageHero>
+
+  <section class="band">
+    <div class="wrap split dg-salon">
+      <div class="stack">
+        <span class="kicker">Автомобільний салон</span>
+        <h2>З усіма зручностями — поки оформлюємо ваш договір</h2>
+        <ul class="dg-amen">
+          {amenities.map((a, i) => (
+            <li data-reveal={String((i % 2) * 60)}><span class="feat__ic"><Icon name={a.i} size={22} /></span><span>{a.t}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="photo photo--cut dg-salon__photo" data-reveal>
+        <img src={u(p.bg)} alt={`Автосалон Komis Auto, ${b.city}`} width="960" height="640" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--night">
+    <div class="wrap">
+      <div class="dg-mvs" data-reveal>
+        <span class="dg-mvs__ic"><Icon name="Stamp" size={34} /></span>
+        <h2>Наша компанія сертифікована Сервісним центром МВС як комісійний автомагазин</h2>
+      </div>
+      <div class="dg-two">
+        <article class="dg-card" data-reveal>
+          <span class="feat__ic"><Icon name="UserCheck" size={24} /></span>
+          <h3>Кваліфіковані співробітники</h3>
+          <ul class="checklist">
+            {['Сертифікований персонал', p.valuation, 'Досвід роботи', 'Гарантія правомірності укладання договору'].map((t) => <li><Icon name="Check" size={18} stroke={2.5} /><span>{t}</span></li>)}
+          </ul>
+        </article>
+        <article class="dg-card" data-reveal="80">
+          <span class="feat__ic"><Icon name="HeartHandshake" size={24} /></span>
+          <h3>Працюємо для людей</h3>
+          <ul class="checklist">
+            {['Знижки постійним клієнтам (бонусна система)', 'Пільги пенсіонерам, людям з інвалідністю та учасникам АТО'].map((t) => <li><Icon name="Check" size={18} stroke={2.5} /><span>{t}</span></li>)}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Порівняйте</span><h2>Чому договір варто оформлювати в Komis Auto</h2></div></div>
+      <div class="dg-cmp">
+        <div class="dg-cmp__col dg-cmp__col--us" data-reveal>
+          <h3><Icon name="CircleCheck" size={22} />Komis Auto</h3>
+          <ul>{pluses.map((t) => <li><Icon name="Check" size={18} stroke={2.5} />{t}</li>)}</ul>
+          <button class="btn btn--block" type="button" {...lead}>Записатися на оформлення</button>
+        </div>
+        <div class="dg-cmp__col" data-reveal="80">
+          <h3><Icon name="CircleX" size={22} />Мінуси інших компаній</h3>
+          <ul>{minuses.map((t) => <li><Icon name="X" size={18} stroke={2.5} />{t}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--gray">
+    <div class="wrap dg-info">
+      <div class="prose">
+        <span class="kicker">Загальна інформація</span>
+        <h2 style="margin-top:12px">Що таке договір купівлі-продажу авто</h2>
+        <p>Договір купівлі-продажу (довідка-рахунок, біржовий договір) — це документ, що підтверджує факт купівлі автомобіля і дає підстави для його подальшої постановки на облік. Оформлення договору купівлі-продажу є дешевим, швидким та надійним способом продажу автомобіля.</p>
+        <p>Договір купівлі-продажу транспортного засобу можна укласти у нотаріуса, у територіальному сервісному центрі МВС та в ТОВ, яке має на це право. Але в Komis Auto ви це зробите дешевше, швидше та без черги.</p>
+        <p>За договором купівлі-продажу автомобіля відбувається передача за плату права власності на автомобіль від продавця до покупця. Предметом договору може бути будь-який транспортний засіб, який є новим або попередньо перебував у користуванні продавця.</p>
+        <p>На стороні покупця та продавця можуть виступати юридичні особи, зареєстровані за законодавством України або за законодавством іноземної держави, громадяни України та іноземці.</p>
+        <h3>Коли договір набуває юридичної сили</h3>
+        <p>Договір має бути в обов’язковому порядку підписаний обома сторонами. Чинне законодавство України не вимагає нотаріального посвідчення цього договору, проте на вимогу однієї зі сторін він може бути посвідчений державним або приватним нотаріусом.</p>
+        <h3>Якщо продавець неповнолітній</h3>
+        <p>Якщо продавцеві менше 18 років, договір укладається від його імені та в його інтересах законним представником (опікуном або одним з батьків). Перед укладенням договору законному представнику необхідно отримати відповідні погодження від органу опіки та піклування.</p>
+      </div>
+      <aside class="dg-price" data-reveal>
+        <span class="muted">Вартість оформлення</span>
+        <b>{p.price}</b>
+        <ul class="checklist">
+          <li><Icon name="Clock" size={18} /><span>20 хвилин</span></li>
+          <li><Icon name="CalendarCheck" size={18} /><span>Без вихідних, 9:00–19:00</span></li>
+          <li><Icon name="MapPin" size={18} /><span>{b.city}, {b.address}</span></li>
+        </ul>
+        <button class="btn btn--block" type="button" {...lead}>Записатися</button>
+        <a class="btn btn--ghost btn--block" href={tel(p.phone)}><Icon name="Phone" size={18} />{p.phone}</a>
+        <a class="link" href={u('/docs/Contract-of-Sale.pdf')} target="_blank" rel="noopener"><Icon name="FileText" size={16} />Приклад договору (PDF)</a>
+      </aside>
+    </div>
+  </section>
+
+  <Cta title="Потрібен договір купівлі-продажу авто?" text={`Зателефонуйте або залиште номер — запишемо на зручний час в автосалоні у місті ${b.city}.`} phone={p.phone} form={`${form} (CTA)`} button="Замовити дзвінок" />
+
+  <section class="band" style="padding-top:0" id="branches">
+    <div class="wrap">
+      <article class="branch dg-branch">
+        <div class="branch__map">
+          <button class="btn btn--light" type="button" data-map={b.embed} data-title={`Мапа: Komis Auto ${b.city}`}><Icon name="Map" size={18} />Показати на мапі</button>
+        </div>
+        <div class="branch__b">
+          <span class="kicker">Де оформити</span>
+          <h3>Komis Auto, {b.city}</h3>
+          <div class="branch__rows">
+            <div class="branch__row"><Icon name="MapPin" size={20} /><div><b>{b.address}</b><div class="muted" style="font-size:14.5px">{b.note}, {b.postal}</div></div></div>
+            <div class="branch__row"><Icon name="Phone" size={20} /><div><a href={tel(p.phone)}>{p.phone}</a> <span class="muted" style="font-size:14px">— оформлення договорів</span></div></div>
+            <div class="branch__row"><Icon name="Clock" size={20} /><div>{hours.map((h) => <div>Автосалон: {h.days} {h.time}</div>)}</div></div>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn--dark" href={b.routeUrl} target="_blank" rel="noopener"><Icon name="Navigation" size={18} />Прокласти маршрут</a>
+            <a class="btn btn--ghost" href={tel(p.phone)}><Icon name="Phone" size={18} />Подзвонити</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .dg-hero__links { margin-top: 28px !important; gap: 20px; }
+  .dg-hero__phone { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font: 800 22px/1 var(--display); }
+  .dg-hero__phone:hover { color: #ffb4b0; }
+  .dg-amen { list-style: none; padding: 0; margin: 8px 0 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+  .dg-amen li { display: flex; gap: 14px; align-items: center; font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+  .dg-amen .feat__ic { flex: none; width: 44px; height: 44px; }
+  .dg-salon__photo { aspect-ratio: 4 / 3; }
+  .dg-mvs { display: flex; gap: clamp(18px, 3vw, 32px); align-items: center; padding-bottom: clamp(28px, 4vw, 44px); border-bottom: 1px solid var(--night-line); }
+  .dg-mvs h2 { font-size: clamp(24px, 3vw, 38px); max-width: 26ch; }
+  .dg-mvs__ic { flex: none; width: clamp(64px, 8vw, 88px); height: clamp(64px, 8vw, 88px); border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; }
+  .dg-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 24px); margin-top: clamp(28px, 4vw, 44px); }
+  .dg-card { border: 1px solid var(--night-line); border-radius: var(--r-l); padding: clamp(22px, 3vw, 32px); display: grid; gap: 16px; align-content: start; }
+  .dg-card h3 { font-size: 21px; }
+  .dg-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 24px); }
+  .dg-cmp__col { border-radius: var(--r-l); padding: clamp(22px, 3vw, 34px); background: var(--bg-2); display: grid; gap: 18px; align-content: start; }
+  .dg-cmp__col h3 { display: flex; gap: 10px; align-items: center; font-size: 21px; }
+  .dg-cmp__col ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .dg-cmp__col li { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+  .dg-cmp__col li .ico { flex: none; margin-top: 2px; color: var(--muted-2); }
+  .dg-cmp__col--us { background: #fff; border: 2px solid var(--red); box-shadow: var(--shadow-2); }
+  .dg-cmp__col--us h3 .ico, .dg-cmp__col--us li .ico { color: var(--red); }
+  .dg-cmp__col--us li { color: var(--ink); font-weight: 600; }
+  .dg-cmp__col--us .btn { margin-top: 6px; }
+  .dg-info { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .dg-price { position: sticky; top: calc(var(--header-h) + 20px); background: #fff; border-radius: var(--r-l); padding: 26px; display: grid; gap: 14px; box-shadow: var(--shadow-2); }
+  .dg-price > b { font: 800 44px/1 var(--display); letter-spacing: -.03em; }
+  .dg-price .checklist { gap: 10px; font-size: 15px; }
+  .dg-price .link { justify-self: start; margin-top: 4px; }
+  .dg-branch { grid-template-columns: 1.1fr 1fr; grid-template-rows: none; }
+  .dg-branch .branch__map { aspect-ratio: auto; min-height: 320px; }
+  @media (max-width: 960px) {
+    .dg-info { grid-template-columns: minmax(0, 1fr); }
+    .dg-price { position: static; }
+    .dg-branch { grid-template-columns: minmax(0, 1fr); }
+    .dg-branch .branch__map { min-height: 240px; }
+  }
+  @media (max-width: 760px) {
+    .dg-two, .dg-cmp { grid-template-columns: minmax(0, 1fr); }
+    .dg-mvs { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 520px) { .dg-amen { grid-template-columns: minmax(0, 1fr); } }
+</style>

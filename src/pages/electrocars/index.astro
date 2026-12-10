@@ -1,0 +1,264 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import Steps from '../../components/Steps.astro';
+import CarCard from '../../components/CarCard.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import { cars, u } from '../../lib/util';
+import { phones, tel } from '../../config';
+import '../../styles/import.css';
+
+const evCars = cars.filter((c) => c.fuel === 'Електро');
+const countries = ['Норвегія', 'Швеція', 'Німеччина', 'Австрія', 'Данія', 'Франція', 'Італія', 'Польща'];
+const examples = [
+  { img: 'leaf-2020', t: 'Nissan Leaf 2020', p: '$24 000', ua: '$30 000' },
+  { img: 'bolt-2018', t: 'Chevrolet Bolt 2018', p: '$22 000', ua: '$28 000' },
+  { img: 'i3-2017', t: 'BMW i3 2017', p: '$20 000', ua: '$25 000' },
+  { img: 'tesla-s-2016', t: 'Tesla Model S 2016', p: '$29 000', ua: '$35 000' },
+];
+---
+<Base
+  title="Електромобілі з Європи під ключ — пригін електрокарів"
+  description="Пригін електромобілів з Європи від Komis Auto: Норвегія, Швеція, Німеччина та інші країни. Без акцизу, мита, ПДВ і пенсійного фонду для повністю електричних авто. Економія до 40%. Калькулятор витрат."
+>
+  <PageHero
+    crumbs={[{ label: 'Пригін авто' }, { label: 'Електромобілі' }]}
+    chips={['Підбір', 'Покупка', 'Доставка']}
+    title="Електромобілі з Європи"
+    sub="Інвестуй у своє майбутнє — купуй електрокар зараз! Знайдемо модель, викупимо без посередників і оформимо так, щоб ви максимально заощадили."
+    list={[
+      'Економія <b>до 40%</b> порівняно з електрокаром на внутрішніх номерах',
+      'За повністю електричний двигун не потрібно платити акциз, мито, ПДВ та пенсійний фонд',
+      'Працюємо з фізичними та юридичними особами',
+    ]}
+    bg="/img/ev/tesla-x.webp"
+    form="Електромобілі: hero"
+    formTitle="Підібрати електромобіль"
+    formSub="Розкажіть, який електрокар шукаєте — підберемо варіанти в Європі під ваш бюджет."
+    button="Підібрати електрокар"
+    extras={[{ name: 'wish', label: 'Модель або бюджет', type: 'text', placeholder: 'Напр., Nissan Leaf до $20 000' }]}
+  />
+
+  <!-- CALCULATOR -->
+  <section class="band band--gray" id="calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="imp-calc-head">
+        <div class="sh__txt">
+          <span class="kicker">Калькулятор</span>
+          <h2 id="calc-h">Скільки ви заощадите на електромобілі</h2>
+          <p class="lead">Порівняйте витрати на утримання електрокара та авто з бензиновим двигуном на однаковому пробігу.</p>
+        </div>
+      </div>
+      <div class="calc imp-calc" data-ev-calc>
+        <form class="calc__in" onsubmit="return false">
+          <div class="field imp-range">
+            <div class="imp-range__v"><label for="ev-km" style="font:600 13.5px/1.3 var(--body)">Пробіг</label><b><output data-o="km">10 000</output> км</b></div>
+            <input id="ev-km" type="range" name="km" min="1000" max="50000" step="1000" value="10000" />
+          </div>
+          <div class="row2">
+            <label class="field"><span>Ціна бензину за 1 л, грн</span><input class="input" type="number" name="petrol" min="1" step="0.5" value="52" inputmode="decimal" /></label>
+            <label class="field"><span>Ціна електрики за 1 кВт·год, грн</span><input class="input" type="number" name="kwh" min="0.1" step="0.01" value="1.44" inputmode="decimal" /></label>
+          </div>
+          <div class="imp-calc__assume">
+            Враховано, що авто з бензиновим двигуном витрачає в середньому 10 л на 100 км, а електрокар — 13 кВт·год. Для бензинового авто також враховано заміну мастила та фільтрів раз на 10 тис. км:
+            <ul><li>мастило — 1000 грн;</li><li>фільтри — 900 грн;</li><li>заміна мастила на СТО — 500 грн.</li></ul>
+          </div>
+        </form>
+        <div class="calc__out" aria-live="polite">
+          <div class="calc__total"><span>Ваша економія на електрокарі</span><b data-o="diff">—</b></div>
+          <div class="imp-vs">
+            <div class="is-ev"><span>Електрокар</span><b data-o="ev"></b></div>
+            <div><span>Авто з ДВЗ</span><b data-o="ice"></b></div>
+          </div>
+          <dl class="calc__rows">
+            <div class="imp-sub">Авто з ДВЗ</div>
+            <div><dt>Пальне <small data-o="l"></small></dt><dd data-o="fuel"></dd></div>
+            <div><dt>Мастило двигуна</dt><dd data-o="oil"></dd></div>
+            <div><dt>Фільтри: масляний, паливний, повітряний</dt><dd data-o="filters"></dd></div>
+            <div><dt>Заміна мастила і фільтрів на СТО</dt><dd data-o="service"></dd></div>
+            <div class="imp-sub">Електрокар</div>
+            <div><dt>Електроенергія <small data-o="kw"></small></dt><dd data-o="power"></dd></div>
+          </dl>
+          <p class="calc__note">*Калькулятор надає приблизну вартість утримання авто.</p>
+          <button class="btn btn--lg btn--block" type="button" data-lead data-calc-cta data-lead-form="Електромобілі: калькулятор" data-lead-title="Підібрати електромобіль" data-lead-sub="Менеджер підбере електрокар у Європі та порахує вартість під ключ." data-lead-car="Електромобіль з Європи" data-lead-img={u('/img/ev/leaf-white.webp')} data-lead-btn="Підібрати електрокар">Підібрати електромобіль<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAX NOTE + EXAMPLES -->
+  <section class="band" aria-labelledby="ex-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Ціни</span><h2 id="ex-h">Приклад цін на електромобілі з Європи</h2><p class="lead">Найбільшою популярністю користуються Tesla, Nissan та Volkswagen.</p></div>
+        <button class="btn" type="button" data-lead data-lead-form="Електромобілі: приклади цін" data-lead-title="Розрахунок вартості електромобіля" data-lead-sub="Назвіть модель — порахуємо вартість під ключ." data-lead-btn="Розрахувати">Розрахувати свій електрокар<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+      </div>
+      <div class="imp-ev">
+        {examples.map((e, i) => (
+          <article data-reveal={String(i * 80)}>
+            <img src={u(`/img/ev/${e.img}.webp`)} alt={e.t} width="900" height="461" loading="lazy" decoding="async" />
+            <h3>{e.t}</h3>
+            <div class="imp-ev__p"><b>{e.p}</b><span>в Україні від<s>{e.ua}</s></span></div>
+          </article>
+        ))}
+      </div>
+      <div class="imp-note" style="margin-top:28px" data-reveal>
+        <Icon name="BadgePercent" size={26} />
+        <div>
+          <b>Пільгове оподаткування електрокарів</b>
+          <p>Згідно з новими законами, на електрокари, що ввозяться з-за кордону, діє пільговий податок: за повністю електричний двигун не потрібно платити акциз, мито, ПДВ та пенсійний фонд.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY EUROPE -->
+  <section class="band band--gray" aria-labelledby="eu-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Чому з Європи</span>
+        <h2 id="eu-h">Чому варто купувати електромобіль саме з Європи</h2>
+        <ul class="checklist" style="margin-top:20px">
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Рідний пробіг</b></span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Своєчасне обслуговування</b></span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Гарні дороги</b></span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Без пошкоджень</b> (без ДТП)</span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Дешевше</b>, ніж на ринку України</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="imp-card">
+          <h3>Країни, з яких пригоняємо електромобілі</h3>
+          <div class="imp-countries">{countries.map((c) => <span>{c}</span>)}</div>
+        </div>
+        <div class="imp-card">
+          <h3>Чому ціни такі низькі</h3>
+          <p>Багато авто представлені на страхових аукціонах: за ними вже виплачена страховка і вони не мають остаточної вартості. Тому ціни стартують від нуля та зростають за принципом попиту й пропозиції. Ми маємо доступ до найпопулярніших аукціонів і купуємо авто без посередників.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EV ADVANTAGES -->
+  <section class="band" aria-labelledby="adv-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Переваги</span><h2 id="adv-h">Які переваги мають електромобілі</h2></div></div>
+      <div class="imp-cards">
+        <article class="imp-card" data-reveal><div class="imp-card__h"><span class="feat__ic"><Icon name="PiggyBank" size={24} /></span><h3>Економічність</h3></div><p>Відсутність паливної системи, непотрібність заміни свічок та мастил значно скорочує витрати на обслуговування.</p></article>
+        <article class="imp-card" data-reveal="80"><div class="imp-card__h"><span class="feat__ic"><Icon name="Leaf" size={24} /></span><h3>Екологічність</h3></div><p>Протягом усього життєвого циклу — від видобутку матеріалів до утилізації — електромобіль виділяє менше парникових газів, ніж авто з ДВЗ.</p></article>
+        <article class="imp-card" data-reveal><div class="imp-card__h"><span class="feat__ic"><Icon name="Gauge" size={24} /></span><h3>Надійність</h3></div><p>Електродвигун не піддається сильним навантаженням і не має деталей, властивих ДВЗ, тому ймовірність поломки нижча.</p></article>
+        <article class="imp-card" data-reveal="80"><div class="imp-card__h"><span class="feat__ic"><Icon name="ShieldCheck" size={24} /></span><h3>Безпека</h3></div><p>Центр тяжіння зміщений донизу, до батареї. Тому електромобілі рідше перевертаються і краще керуються при різких маневрах.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="band band--gray" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">8 етапів</span><h2 id="how-h">Пригін електромобіля з Європи під ключ</h2><p class="lead">Пригін електромобілів — один з нових напрямків Komis Auto. Усі двосторонні угоди між клієнтом і компанією мають юридичну силу.</p></div>
+      </div>
+      <Steps items={[
+        { t: 'Консультація', d: 'Відповідаємо на всі питання щодо купівлі електромобіля з Європи.' },
+        { t: 'Договір', d: 'Підписуємо двосторонній договір про співробітництво.' },
+        { t: 'Підбір', d: 'Підбираємо декілька варіантів під ваші вимоги та бюджет.' },
+        { t: 'Перевірка', d: 'Ретельно перевіряємо технічний стан і історію експлуатації.' },
+        { t: 'Торги', d: 'Беремо участь у торгах, якщо авто представлене на аукціоні.' },
+        { t: 'Доставка', d: 'Організовуємо доставку автомобіля в Україну.' },
+        { t: 'Розмитнення', d: 'Готуємо документи для митного оформлення.' },
+        { t: 'Сертифікація', d: 'Сертифікуємо авто на відповідність вимогам законодавства.' },
+      ]} />
+    </div>
+  </section>
+
+  <!-- CREDIT + TRADE-IN -->
+  <section class="band band--tight">
+    <div class="wrap imp-duo">
+      <article class="imp-duo__i imp-duo__i--red" data-reveal>
+        <div>
+          <span class="kicker">Кредит</span>
+          <h2 style="margin-top:12px">Електромобіль у кредит</h2>
+          <p>Розкажемо, як придбати електромобіль з Європи в кредит, і підберемо умови разом із банками-партнерами.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--light" href={u('/credit/')}>Умови кредиту<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--outline-light" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+        </div>
+      </article>
+      <article class="imp-duo__i imp-duo__i--dark" data-reveal="100">
+        <div>
+          <span class="kicker">Trade-In</span>
+          <h2 style="margin-top:12px">Обміняйте своє авто на електромобіль</h2>
+          <p>Обмін вашого авто на електромобіль з Європи за програмою Trade-In — з вашою або нашою доплатою.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href={u('/buyback/')}>Як працює Trade-In<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <button class="btn btn--outline-light" type="button" data-lead data-lead-form="Електромобілі: Trade-In" data-lead-title="Обмін на електромобіль" data-lead-sub="Залиште номер — оцінимо ваше авто й підберемо електрокар.">Замовити дзвінок</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CARS -->
+  {evCars.length > 0 && (
+    <section class="band band--gray" aria-labelledby="cars-h">
+      <div class="wrap">
+        <div class="sh">
+          <div class="sh__txt"><span class="kicker">Вже в Україні</span><h2 id="cars-h">Електромобілі в наявності</h2></div>
+          <a class="link" href={u('/catalog/?fuel=Електро')}>Усі електромобілі в каталозі<Icon name="ArrowRight" size={16} /></a>
+        </div>
+        <div class="cars imp-cars">{evCars.slice(0, 4).map((c) => <CarCard car={c} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <!-- RELATED -->
+  <section class="band band--tight" aria-labelledby="rel-h">
+    <div class="wrap">
+      <h2 id="rel-h" style="font-size:clamp(22px,2.2vw,28px);margin-bottom:20px">Також допоможемо з</h2>
+      <nav class="imp-rel" aria-labelledby="rel-h">
+        <a href={u('/dogovir-kupivli-prodazhu-khmelnytskyi/')}><Icon name="FileText" size={20} />Договір купівлі-продажу<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/insurance/')}><Icon name="ShieldCheck" size={20} />Страхування авто<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/customs/')}><Icon name="FileCheck2" size={20} />Розмитнення / брокер<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/credit/')}><Icon name="Landmark" size={20} />Кредит на авто<Icon name="ArrowRight" size={16} /></a>
+      </nav>
+    </div>
+  </section>
+
+  <Cta title="Потрібна допомога у виборі електромобіля?" text="Підберемо надійний електрокар у Європі, перевіримо історію та порахуємо вартість під ключ." form="Електромобілі: CTA" />
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .imp-cars { --cols: 4; }
+  @media (max-width: 1024px) { .imp-cars { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(260px, 78%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .imp-cars > * { scroll-snap-align: start; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-ev-calc]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const uah = (n: number) => Math.round(n).toLocaleString('uk-UA').replace(/\s/g, ' ') + ' грн';
+    const out = (k: string, v: string) => root.querySelectorAll(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
+    const num = (n: string) => Math.max(0, Number((form.elements.namedItem(n) as HTMLInputElement).value) || 0);
+    const calc = () => {
+      const km = num('km');
+      const petrol = num('petrol');
+      const kwh = num('kwh');
+      const fuel = km * (petrol * 10) / 100;
+      const power = km * (kwh * 13) / 100;
+      const oil = km * 1000 / 10000;
+      const filters = km * 900 / 10000;
+      const service = km * 500 / 10000;
+      const ice = fuel + oil + filters + service;
+      out('km', km.toLocaleString('uk-UA').replace(/\s/g, ' '));
+      out('l', `${Math.round(km / 10)} л`); out('kw', `${Math.round(km * 0.13)} кВт·год`);
+      out('fuel', uah(fuel)); out('oil', uah(oil)); out('filters', uah(filters)); out('service', uah(service)); out('power', uah(power));
+      out('ev', uah(power)); out('ice', uah(ice)); out('diff', uah(ice - power));
+    };
+    form.addEventListener('input', calc);
+    calc();
+  }
+</script>

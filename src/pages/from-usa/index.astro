@@ -1,0 +1,352 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import Steps from '../../components/Steps.astro';
+import CarCard from '../../components/CarCard.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import Logos from '../../components/Logos.astro';
+import YouTube from '../../components/YouTube.astro';
+import { cars, u } from '../../lib/util';
+import { phones, tel } from '../../config';
+import usa from '../../data/usa-calc.json';
+import '../../styles/import.css';
+
+const Y = new Date().getFullYear();
+const years = Array.from({ length: 21 }, (_, i) => Y - i);
+const volumes = Array.from({ length: 58 }, (_, i) => (0.8 + i * 0.1).toFixed(1));
+const usCars = cars.filter((c) => c.origin === 'США');
+const cities = usa.cities as [string, string, number, number][];
+const ports = [...new Set(cities.map((c) => c[1]))].sort();
+const auctions = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ src: `/img/auctions/${n}.webp`, alt: 'Логотип автоаукціону' }));
+
+const examples = [
+  ['vid-9000', 'Jetta 2017', 9000], ['vid-9000-3', 'Elantra 2014', 9000], ['vid-10000-2', 'Focus 2017', 10000], ['vid-10000', '3 Sport 2016', 10000],
+  ['vid-11000', 'Santa Fe 2012', 11000], ['vid-11000-3', 'Patriot 2015', 11000], ['vid-12000', 'Sonata 2016', 12000], ['vid-12000-2', 'Fusion 2017', 12000],
+  ['vid-12500', 'Sonata 2017', 12500], ['vid-13000', 'Optima 2017', 13000], ['vid-13000-2', 'Sorento 2015', 13000], ['vid-13500', 'Cherokee 2016', 13500],
+  ['vid-13500-2', 'Outback 2017', 13500], ['vid-13500-3', 'Q5 2012', 13500], ['vid-14000', '320i xDrive 2015', 14000], ['vid-14000-2', 'Rogue 2016', 14000],
+  ['vid-22000', 'Touareg 2014', 22000], ['vid-45000', 'Q7 2017', 45000], ['vid-45000-2', 'Cayenne 2015', 45000], ['vid-55000', 'Cayenne 2015', 55000],
+] as const;
+const usd = (n: number) => '$' + n.toLocaleString('uk-UA').replace(/\s/g, ' ');
+---
+<Base
+  title="Авто з США під ключ — аукціони Copart, IAAI, Manheim"
+  description="Пригін авто з США під ключ від Komis Auto: економія до 40% від ринкової вартості в Україні. Підбір на аукціонах Copart, IAAI, Manheim, доставка, розмитнення, сертифікація. Калькулятор вартості."
+>
+  <PageHero
+    crumbs={[{ label: 'Пригін авто' }, { label: 'Авто з США' }]}
+    chips={['Підбір', 'Покупка', 'Доставка']}
+    title="Автомобілі з США під ключ"
+    sub="Купуємо авто на аукціонах Америки без посередників, доставляємо, розмитнюємо та сертифікуємо. Ви отримуєте авто з максимальною комплектацією та прозорою історією."
+    stats={[{ v: 'до 40%', l: 'економії від ринкової вартості в Україні' }]}
+    form="Авто з США: hero"
+    formTitle="Безкоштовний підбір авто з США"
+    formSub="Розкажіть, яке авто шукаєте — підберемо лоти на аукціонах під ваш бюджет."
+    button="Підібрати авто"
+    extras={[{ name: 'wish', label: 'Яке авто шукаєте', type: 'text', placeholder: 'Марка, модель, бюджет' }]}
+  />
+
+  <!-- PROMO -->
+  <section class="band band--tight" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="imp-promo" data-reveal>
+        <div class="imp-promo__big">$499 <s>$1000</s></div>
+        <div>
+          <h2>Найдешевші послуги у Хмельницькому</h2>
+          <p>*Сплачуйте послуги після отримання авто.</p>
+        </div>
+        <a class="btn btn--light" href="#calc">Розрахувати вартість<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="band" id="calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="imp-calc-head">
+        <div class="sh__txt">
+          <span class="kicker">Калькулятор</span>
+          <h2 id="calc-h">Розрахуйте вартість авто з США під ключ</h2>
+          <p class="lead">Аукціон, майданчик, ціна лоту та параметри авто — і ви бачите орієнтовну повну вартість: від ставки на аукціоні до постановки на облік у Хмельницькому.</p>
+        </div>
+      </div>
+      <div class="calc imp-calc" data-us-calc>
+        <form class="calc__in" onsubmit="return false">
+          <div class="field">
+            <span>Аукціон</span>
+            <div class="seg" role="group" aria-label="Аукціон" data-seg="auction">
+              <button type="button" aria-pressed="true" data-v="copart">Copart</button>
+              <button type="button" aria-pressed="false" data-v="iaai">IAAI</button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Тип транспортного засобу</span>
+            <div class="seg" role="group" aria-label="Тип транспортного засобу" data-seg="type" style="--n:3">
+              <button type="button" aria-pressed="true" data-v="1">Седан</button>
+              <button type="button" aria-pressed="false" data-v="2">Кросовер</button>
+              <button type="button" aria-pressed="false" data-v="3">Пікап</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Майданчик аукціону → порт відправлення</span>
+            <select class="select" name="city">
+              {ports.map((p) => (
+                <optgroup label={`Порт: ${p}`}>
+                  {cities.map((c, i) => c[1] === p && <option value={i} selected={i === 0}>{c[0]}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label class="field">
+            <span>Ціна авто на аукціоні, $</span>
+            <input class="input" type="number" name="price" min="500" step="100" value="2500" inputmode="numeric" />
+          </label>
+          <div class="row2">
+            <label class="field">
+              <span>Рік випуску</span>
+              <select class="select" name="year">
+                {years.map((y, i) => <option value={y} selected={y === Y - 5}>{i === years.length - 1 ? `${y} і старше` : y}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>Об’єм двигуна, л</span>
+              <select class="select" name="volume">
+                {volumes.map((v) => <option value={v} selected={v === '1.6'}>{v}</option>)}
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <span>Тип палива</span>
+            <div class="seg" role="group" aria-label="Тип палива" data-seg="fuel">
+              <button type="button" aria-pressed="true" data-v="Бензин">Бензин</button>
+              <button type="button" aria-pressed="false" data-v="Дизель">Дизель</button>
+            </div>
+          </div>
+        </form>
+        <div class="calc__out" aria-live="polite">
+          <div class="calc__total"><span>Орієнтовна вартість під ключ</span><b data-o="total">—</b></div>
+          <dl class="calc__rows">
+            <div class="imp-sub">Покупка в США</div>
+            <div><dt>Вартість авто на аукціоні</dt><dd data-o="price"></dd></div>
+            <div><dt>Комісія аукціону</dt><dd data-o="fee"></dd></div>
+            <div><dt>Комісія Komis Auto</dt><dd>$399</dd></div>
+            <div class="imp-sub">Доставка</div>
+            <div><dt>Доставка в порт по США</dt><dd data-o="ship"></dd></div>
+            <div><dt>Доставка з США в Одесу</dt><dd data-o="sea"></dd></div>
+            <div><dt>Страхування</dt><dd data-o="ins"></dd></div>
+            <div><dt>Брокер / експедитор</dt><dd>$650</dd></div>
+            <div><dt>Стоянка в Одесі</dt><dd>$50</dd></div>
+            <div><dt>Доставка з Одеси в Хмельницький</dt><dd>$230</dd></div>
+            <div class="imp-sub">Розмитнення та оформлення</div>
+            <div><dt>Акциз</dt><dd data-o="acciz"></dd></div>
+            <div><dt>Мито <small>10%</small></dt><dd data-o="muto"></dd></div>
+            <div><dt>ПДВ <small>20%</small></dt><dd data-o="nds"></dd></div>
+            <div><dt>Пенсійний фонд <small data-o="pf"></small></dt><dd data-o="pension"></dd></div>
+            <div><dt>Комісія банку</dt><dd data-o="bank"></dd></div>
+            <div><dt>Сертифікація</dt><dd>$230</dd></div>
+            <div><dt>Постановка на облік в МВС</dt><dd>$30</dd></div>
+          </dl>
+          <p class="calc__note">*Калькулятор надає приблизну вартість. Точну суму менеджер розрахує під конкретний лот.</p>
+          <button class="btn btn--lg btn--block" type="button" data-lead data-calc-cta data-lead-form="Авто з США: калькулятор" data-lead-title="Отримати точний розрахунок" data-lead-sub="Менеджер перевірить розрахунок під конкретний лот і підбере варіанти на аукціонах." data-lead-img={u('/img/examples/usa/vid-12000-2.webp')} data-lead-btn="Отримати розрахунок">Отримати точний розрахунок<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAMPLES -->
+  <section class="band band--gray" aria-labelledby="ex-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Реальні угоди</span><h2 id="ex-h">Приклади цін на авто з Америки</h2><p class="lead">На фото — ціна покупки в США, у підписі — вартість під ключ.</p></div>
+        <a class="btn" href="#calc">Безкоштовно розрахувати вартість<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+      </div>
+      <div class="imp-ex">
+        {examples.map(([f, name, p]) => (
+          <figure data-reveal>
+            <img src={u(`/img/examples/usa/${f}.webp`)} alt={`Авто з США: ${name}`} width="300" height="300" loading="lazy" decoding="async" />
+            <figcaption>під ключ<b>{usd(p)}</b></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ADVANTAGES -->
+  <section class="band" aria-labelledby="adv-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Чому США</span><h2 id="adv-h">Які переваги мають автомобілі з США</h2></div></div>
+      <div class="imp-cards">
+        <article class="imp-card" data-reveal><div class="imp-card__h"><span class="feat__ic"><Icon name="Sparkles" size={24} /></span><h3>Максимальна комплектація</h3></div><p>Американські водії частіше обирають «багаті», а іноді й ексклюзивні комплектації, яких не зустрінеш у Європі.</p></article>
+        <article class="imp-card" data-reveal="80"><div class="imp-card__h"><span class="feat__ic"><Icon name="Factory" size={24} /></span><h3>Якісна збірка</h3></div><p>Більшість американських авто збирається безпосередньо у США — країні, де якості та стандартам приділяють особливу увагу.</p></article>
+        <article class="imp-card" data-reveal><div class="imp-card__h"><span class="feat__ic"><Icon name="History" size={24} /></span><h3>Повна прозора історія</h3></div><p>Кожне авто з США має історію сервісу та основних подій, пов’язаних з ним.</p></article>
+        <article class="imp-card" data-reveal="80"><div class="imp-card__h"><span class="feat__ic"><Icon name="Wrench" size={24} /></span><h3>Регулярне обслуговування</h3></div><p>Більшість авто в Америці — лізингові, тому власники зобов’язані регулярно проходити сервіс на офіційній СТО.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUCTIONS -->
+  <section class="band band--gray" id="auctions" aria-labelledby="auc-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Аукціони</span><h2 id="auc-h">Беремо участь в аукціонах, щоб придбати якісне авто</h2></div></div>
+      <div class="imp-auc">
+        <article data-reveal><img src={u('/img/auctions/7.webp')} alt="Copart" width="201" height="121" loading="lazy" /><h3>Copart</h3><p>Найбільший страховий автомобільний аукціон Америки.</p></article>
+        <article data-reveal="80"><img src={u('/img/auctions/1.webp')} alt="IAAI" width="201" height="121" loading="lazy" /><h3>IAAI</h3><p>На цьому аукціоні придбати авто можуть лише офіційні дилери.</p></article>
+        <article data-reveal="160"><img src={u('/img/auctions/2.webp')} alt="Manheim" width="201" height="121" loading="lazy" /><h3>Manheim</h3><p>Аукціон, присвячений автомобілям виключно без пошкоджень.</p></article>
+      </div>
+      <div style="margin-top:22px"><Logos items={auctions} /></div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="band" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">8 етапів</span><h2 id="how-h">Пригін авто з Америки під ключ</h2></div>
+        <button class="btn" type="button" data-lead data-lead-form="Авто з США: етапи" data-lead-title="Безкоштовна консультація" data-lead-sub="Відповімо на питання щодо купівлі авто з США." data-lead-btn="Отримати консультацію">Почати з консультації<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+      </div>
+      <Steps items={[
+        { t: 'Консультація', d: 'Відповідаємо на всі питання щодо купівлі вживаного авто з США.' },
+        { t: 'Договір', d: 'Підписуємо двосторонній договір про співробітництво.' },
+        { t: 'Підбір', d: 'Підбираємо декілька варіантів авто під ваші вимоги та бюджет.' },
+        { t: 'Перевірка', d: 'Ретельно перевіряємо технічний стан і історію експлуатації.' },
+        { t: 'Торги', d: 'Беремо участь у торгах, якщо авто представлене на аукціоні.' },
+        { t: 'Доставка', d: 'Організовуємо доставку автомобіля в Україну.' },
+        { t: 'Розмитнення', d: 'Готуємо документи для митного оформлення.' },
+        { t: 'Сертифікація', d: 'Сертифікуємо авто на відповідність вимогам законодавства.' },
+      ]} />
+    </div>
+  </section>
+
+  <!-- CREDIT + TRADE-IN -->
+  <section class="band band--tight" style="padding-top:0">
+    <div class="wrap imp-duo">
+      <article class="imp-duo__i imp-duo__i--red" data-reveal>
+        <div>
+          <span class="kicker">Кредит</span>
+          <h2 style="margin-top:12px">Авто з США в кредит</h2>
+          <p>Розкажемо, як придбати автомобіль з США в кредит, і підберемо умови разом із банками-партнерами.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--light" href={u('/credit/')}>Умови кредиту<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--outline-light" href={tel(phones.usa)}><Icon name="Phone" size={18} />{phones.usa}</a>
+        </div>
+      </article>
+      <article class="imp-duo__i imp-duo__i--dark" data-reveal="100">
+        <div>
+          <span class="kicker">Trade-In</span>
+          <h2 style="margin-top:12px">Обміняйте своє авто на авто з США</h2>
+          <p>Обмін вашого авто на автомобіль з США за програмою Trade-In — з вашою або нашою доплатою.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href={u('/buyback/')}>Як працює Trade-In<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <button class="btn btn--outline-light" type="button" data-lead data-lead-form="Авто з США: Trade-In" data-lead-title="Обмін за Trade-In" data-lead-sub="Залиште номер — оцінимо ваше авто й підберемо авто з США.">Замовити дзвінок</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CARS -->
+  {usCars.length > 0 && (
+    <section class="band band--gray" aria-labelledby="cars-h">
+      <div class="wrap">
+        <div class="sh">
+          <div class="sh__txt"><span class="kicker">Вже в Україні</span><h2 id="cars-h">Авто з США в наявності</h2><p class="lead">{usCars.length} пригнаних з США авто можна оглянути на майданчиках у Хмельницькому та Вінниці.</p></div>
+          <a class="link" href={u('/catalog/?origin=США')}>Усі авто з США<Icon name="ArrowRight" size={16} /></a>
+        </div>
+        <div class="cars imp-cars">{usCars.slice(0, 4).map((c) => <CarCard car={c} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <!-- VIDEO -->
+  <section class="band" aria-labelledby="vid-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Відгук на відео</span>
+        <h2 id="vid-h">Авто із США за $399</h2>
+        <p class="lead">Клієнт Komis Auto розповідає, як отримав авто з американського аукціону.</p>
+        <a class="link" href={u('/reviews/')}>Усі відгуки<Icon name="ArrowRight" size={16} /></a>
+      </div>
+      <div data-reveal><YouTube id="a9C43EP6yrw" title="Авто із США за 399$. Komis Auto, Хмельницький" /></div>
+    </div>
+  </section>
+
+  <!-- RELATED -->
+  <section class="band band--tight" style="padding-top:0" aria-labelledby="rel-h">
+    <div class="wrap">
+      <h2 id="rel-h" style="font-size:clamp(22px,2.2vw,28px);margin-bottom:20px">Також допоможемо з</h2>
+      <nav class="imp-rel" aria-labelledby="rel-h">
+        <a href={u('/dogovir-kupivli-prodazhu-khmelnytskyi/')}><Icon name="FileText" size={20} />Договір купівлі-продажу<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/insurance/')}><Icon name="ShieldCheck" size={20} />Страхування авто<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/customs/')}><Icon name="FileCheck2" size={20} />Розмитнення / брокер<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/credit/')}><Icon name="Landmark" size={20} />Кредит на авто<Icon name="ArrowRight" size={16} /></a>
+      </nav>
+    </div>
+  </section>
+
+  <Cta title="Потрібна допомога у виборі авто з США?" text="Підберемо лоти на аукціонах під ваш бюджет, перевіримо історію та порахуємо повну вартість під ключ." phone={phones.usa} form="Авто з США: CTA" />
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .imp-cars { --cols: 4; }
+  @media (max-width: 1024px) { .imp-cars { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(260px, 78%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .imp-cars > * { scroll-snap-align: start; } }
+</style>
+
+<script>
+  import data from '../../data/usa-calc.json';
+  const root = document.querySelector<HTMLElement>('[data-us-calc]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const cities = data.cities as [string, string, number, number][];
+    const fares = data.auctions as Record<string, number[][]>;
+    const F = 33, L = 28; // курси з оригінального калькулятора
+    const st: Record<string, string> = { auction: 'copart', type: '1', fuel: 'Бензин' };
+    const fmt = (n: number) => '$' + Math.round(n).toLocaleString('uk-UA').replace(/\s/g, ' ');
+    const out = (k: string, v: string) => root.querySelectorAll(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
+    const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value;
+    const calc = () => {
+      const b = Math.max(0, Number(val('price')) || 0);
+      const g = Number(val('volume'));
+      const year = Number(val('year'));
+      const age = Math.min(15, Math.max(1, new Date().getFullYear() - year - 1));
+      const type = Number(st.type);
+      const city = cities[Number(val('city'))] || cities[0];
+      const p = city[2];
+      const q = city[3] + (type === 3 ? 500 : type === 2 ? 150 : 0);
+      const acciz = st.fuel === 'Бензин' ? Math.trunc(((g <= 3 ? 50 : 100) * g * age * F) / L) : Math.trunc(((g <= 3.5 ? 75 : 150) * g * age * F) / L);
+      let c = 0;
+      for (const [min, max, f1, f2] of fares[st.auction]) {
+        if (min <= b && b < max) {
+          c = f1 + f2 + 59;
+          if (b >= 15000) c = st.auction === 'copart' ? Math.round(0.055 * b + 188) : Math.round(0.055 * b + 59 + f2);
+        }
+      }
+      const ins = Math.round(0.02 * (b + c + p) <= 75 ? 75 : 0.02 * (b + c + c + p));
+      const e = Math.round(b + c + 1060);
+      const muto = Math.round(0.1 * e);
+      const nds = Math.round(0.2 * (e + muto + acciz));
+      const bank = Math.round(0.01 * (b + c + muto + acciz + nds) + 30);
+      const rate = b <= 374000 / L ? 0.03 : b <= 658000 / L ? 0.04 : 0.05;
+      const pension = Math.round((b + muto + acciz + c + 1060) * rate);
+      const total = b + c + 399 + p + q + ins + 650 + 50 + acciz + muto + nds + pension + bank + 230 + 230 + 30;
+      out('price', fmt(b)); out('fee', fmt(c)); out('ship', fmt(p)); out('sea', fmt(q)); out('ins', fmt(ins));
+      out('acciz', fmt(acciz)); out('muto', fmt(muto)); out('nds', fmt(nds)); out('pf', `${Math.round(rate * 100)}%`);
+      out('pension', fmt(pension)); out('bank', fmt(bank)); out('total', fmt(total));
+      const cta = root.querySelector<HTMLElement>('[data-calc-cta]')!;
+      const typeName = ['', 'седан', 'кросовер', 'пікап'][type];
+      cta.dataset.leadCar = `Авто з США: ${st.auction === 'copart' ? 'Copart' : 'IAAI'}, ${city[0]}, $${b}, ${year} р., ${typeName}, ${st.fuel.toLowerCase()} ${g} л`;
+      cta.dataset.leadMeta = `Орієнтовно ${fmt(total)} під ключ`;
+    };
+    root.querySelectorAll<HTMLElement>('[data-seg]').forEach((seg) => seg.addEventListener('click', (ev) => {
+      const btn = (ev.target as Element).closest<HTMLButtonElement>('button'); if (!btn) return;
+      st[seg.dataset.seg!] = btn.dataset.v!;
+      seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+      calc();
+    }));
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    calc();
+  }
+</script>

@@ -1,0 +1,354 @@
+---
+/**
+ * Спільний шаблон сторінок перевезення (з Європи, евакуація в Європу, по Україні).
+ * Файл у теці з «_» — Astro не створює для нього маршрут.
+ */
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Steps from '../../components/Steps.astro';
+import Faq from '../../components/Faq.astro';
+import Cta from '../../components/Cta.astro';
+import Reviews from '../../components/Reviews.astro';
+import { type Review } from '../../data/reviews';
+import { tel } from '../../config';
+import { u } from '../../lib/util';
+
+type Feature = { icon: string; t: string; d?: string; list?: string[] };
+type Rate = { n: number; km: number; note?: string };
+interface Props {
+  kind: 'eu' | 'evac' | 'ua';
+  seo: { title: string; description: string };
+  crumb: string;
+  h1: string;
+  slogan: string;
+  sub: string;
+  heroList: string[];
+  intro?: { kicker: string; title: string; items: Feature[] };
+  calcTitle: string;
+  calcSub: string;
+  costLabel: string;
+  rates: Rate[];
+  bulkRate?: { perCar: number; note: string };
+  advantages: { icon: string; t: string }[];
+  offer: string[];
+  phone: string;
+  truck: string;
+  about: { title: string; text: string[] };
+  reviews: Review[];
+  faq: { q: string; a: string }[];
+  ctaTitle: string;
+  ctaText: string;
+  form: string;
+}
+const p = Astro.props;
+
+// Міста з координатами для орієнтовного розрахунку відстані (по прямій × коефіцієнт доріг).
+const UA: [string, number, number][] = [
+  ['Київ', 50.4501, 30.5234], ['Хмельницький', 49.4229, 26.9871], ['Вінниця', 49.2331, 28.4682], ['Львів', 49.8397, 24.0297],
+  ['Тернопіль', 49.5535, 25.5948], ['Рівне', 50.6199, 26.2516], ['Луцьк', 50.7472, 25.3254], ['Житомир', 50.2547, 28.6587],
+  ['Івано-Франківськ', 48.9226, 24.7111], ['Ужгород', 48.6208, 22.2879], ['Мукачево', 48.4393, 22.7178], ['Чернівці', 48.2921, 25.9358],
+  ['Кам’янець-Подільський', 48.6845, 26.5856], ['Старокостянтинів', 49.7559, 27.2039], ['Шепетівка', 50.1822, 27.0632], ['Ковель', 51.2153, 24.7106],
+  ['Біла Церква', 49.7968, 30.1311], ['Умань', 48.7484, 30.2218], ['Черкаси', 49.4444, 32.0598], ['Чернігів', 51.4982, 31.2893],
+  ['Суми', 50.9077, 34.7981], ['Полтава', 49.5883, 34.5514], ['Кременчук', 49.0659, 33.4204], ['Харків', 49.9935, 36.2304],
+  ['Кропивницький', 48.5079, 32.2623], ['Кривий Ріг', 47.9105, 33.3918], ['Дніпро', 48.4647, 35.0462], ['Запоріжжя', 47.8388, 35.1396],
+  ['Миколаїв', 46.975, 31.9946], ['Одеса', 46.4825, 30.7233], ['Херсон', 46.6354, 32.6169],
+];
+const EU: [string, [string, number, number][]][] = [
+  ['Польща', [['Варшава', 52.2297, 21.0122], ['Краків', 50.0647, 19.945], ['Вроцлав', 51.1079, 17.0385], ['Познань', 52.4064, 16.9252], ['Гданськ', 54.352, 18.6466], ['Люблін', 51.2465, 22.5684], ['Жешув', 50.0412, 21.9991]]],
+  ['Німеччина', [['Берлін', 52.52, 13.405], ['Мюнхен', 48.1351, 11.582], ['Гамбург', 53.5511, 9.9937], ['Франкфурт-на-Майні', 50.1109, 8.6821], ['Кельн', 50.9375, 6.9603], ['Дюссельдорф', 51.2277, 6.7735], ['Штутгарт', 48.7758, 9.1829], ['Лейпциг', 51.3397, 12.3731], ['Дрезден', 51.0504, 13.7373], ['Нюрнберг', 49.4521, 11.0767]]],
+  ['Чехія', [['Прага', 50.0755, 14.4378], ['Брно', 49.1951, 16.6068]]],
+  ['Словаччина', [['Братислава', 48.1486, 17.1077], ['Кошице', 48.7164, 21.2611]]],
+  ['Угорщина', [['Будапешт', 47.4979, 19.0402]]],
+  ['Австрія', [['Відень', 48.2082, 16.3738], ['Зальцбург', 47.8095, 13.055]]],
+  ['Румунія', [['Бухарест', 44.4268, 26.1025], ['Сучава', 47.6514, 26.2556]]],
+  ['Литва', [['Вільнюс', 54.6872, 25.2797], ['Каунас', 54.8985, 23.9036]]],
+  ['Латвія', [['Рига', 56.9496, 24.1052]]],
+  ['Естонія', [['Таллінн', 59.437, 24.7536]]],
+  ['Нідерланди', [['Амстердам', 52.3676, 4.9041], ['Роттердам', 51.9244, 4.4777]]],
+  ['Бельгія', [['Брюссель', 50.8503, 4.3517], ['Антверпен', 51.2194, 4.4025]]],
+  ['Люксембург', [['Люксембург', 49.6116, 6.1319]]],
+  ['Франція', [['Париж', 48.8566, 2.3522], ['Страсбург', 48.5734, 7.7521], ['Ліон', 45.764, 4.8357]]],
+  ['Італія', [['Мілан', 45.4642, 9.19], ['Рим', 41.9028, 12.4964]]],
+  ['Іспанія', [['Барселона', 41.3874, 2.1686], ['Мадрид', 40.4168, -3.7038]]],
+  ['Данія', [['Копенгаген', 55.6761, 12.5683]]],
+  ['Швеція', [['Стокгольм', 59.3293, 18.0686]]],
+];
+const val = (n: string, la: number, lo: number) => `${n}|${la}|${lo}`;
+const euSelect = EU.map(([country, list]) => ({ country, list: list.map(([n, la, lo]) => ({ label: n, v: val(`${n} (${country})`, la, lo) })) }));
+const uaSelect = UA.map(([n, la, lo]) => ({ label: n, v: val(n, la, lo) }));
+const fromList = p.kind === 'eu' ? 'eu' : 'ua';
+const toList = p.kind === 'evac' ? 'eu' : 'ua';
+const def = { eu: { from: 'Варшава (Польща)', to: 'Хмельницький' }, evac: { from: 'Хмельницький', to: 'Варшава (Польща)' }, ua: { from: 'Київ', to: 'Хмельницький' } }[p.kind];
+const maxCars = p.bulkRate ? 5 : 3;
+const steps = [
+  { t: 'Зв’язок', d: 'Ви зв’язуєтесь з нашим менеджером з логістики' },
+  { t: 'Прорахунок', d: 'Ми робимо прорахунок на основі ваших документів' },
+  { t: 'Договір та передоплата', d: 'Підписуємо двосторонній договір про співпрацю, який набирає чинності після внесення передоплати' },
+  { t: 'Прийом', d: 'Приймаємо ваш автомобіль' },
+  { t: 'Доставка', d: 'Організовуємо доставку автомобіля' },
+  { t: 'Остаточний розрахунок', d: 'Ви оплачуєте частину, що залишилася' },
+];
+const fleet = [
+  { img: '/img/fleet/evakuator-03.webp', w: 111, t: 'Евакуатор' },
+  { img: '/img/fleet/evakuator-04.webp', w: 181, t: 'Евакуатор + лавета на 1 авто' },
+  { img: '/img/fleet/evakuator-05.webp', w: 251, t: 'Евакуатор + лавета на 2 авто' },
+];
+---
+<Base title={p.seo.title} description={p.seo.description}>
+  <PageHero
+    crumbs={[{ label: 'Послуги' }, { label: p.crumb }]}
+    title={p.h1}
+    sub={p.sub}
+    chips={[p.slogan]}
+    list={p.heroList}
+    bg="/img/photo/transport.webp"
+    form={p.form}
+    formTitle="Розрахуємо перевезення"
+    formSub="Залиште номер — менеджер з логістики зателефонує й назве точну вартість."
+    button="Отримати розрахунок"
+    extras={[
+      { name: 'from', label: 'Звідки', placeholder: p.kind === 'eu' ? 'Місто в Європі' : 'Місто в Україні', half: true },
+      { name: 'to', label: 'Куди', placeholder: p.kind === 'evac' ? 'Місто в Європі' : 'Місто в Україні', half: true },
+    ]}
+  >
+    <div slot="after" class="btn-row tr-hero__links">
+      <a class="btn btn--light" href="#calc"><Icon name="Calculator" size={18} />Калькулятор вартості</a>
+      <a class="tr-hero__phone" href={tel(p.phone)}><Icon name="Phone" size={18} />{p.phone}</a>
+    </div>
+  </PageHero>
+
+  {p.intro && (
+    <section class="band band--tight">
+      <div class="wrap">
+        <div class="sh"><div class="sh__txt"><span class="kicker">{p.intro.kicker}</span><h2>{p.intro.title}</h2></div></div>
+        <div class="tr-intro">
+          {p.intro.items.map((f, i) => (
+            <article class="tr-intro__i" data-reveal={String(i * 70)}>
+              <span class="feat__ic"><Icon name={f.icon} size={24} /></span>
+              <h3>{f.t}</h3>
+              {f.d && <p>{f.d}</p>}
+              {f.list && <ul class="tr-intro__tags">{f.list.map((x) => <li class="tag">{x}</li>)}</ul>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="band band--gray" id="calc">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Калькулятор</span><h2>{p.calcTitle}</h2><p class="lead">{p.calcSub}</p></div></div>
+      <div class="calc" data-tr-calc data-rates={JSON.stringify(p.rates)} data-bulk={p.bulkRate ? JSON.stringify(p.bulkRate) : ''} data-factor={p.kind === 'ua' ? '1.25' : '1.3'}>
+        <div class="calc__in">
+          <div class="row2">
+            <label class="field"><span>Звідки</span>
+              <select class="select" name="from">
+                {fromList === 'eu'
+                  ? euSelect.map((g) => <optgroup label={g.country}>{g.list.map((c) => <option value={c.v} selected={c.v.startsWith(def.from + '|')}>{c.label}</option>)}</optgroup>)
+                  : uaSelect.map((c) => <option value={c.v} selected={c.v.startsWith(def.from + '|')}>{c.label}</option>)}
+                <option value="">Інше місто</option>
+              </select>
+            </label>
+            <label class="field"><span>Куди</span>
+              <select class="select" name="to">
+                {toList === 'eu'
+                  ? euSelect.map((g) => <optgroup label={g.country}>{g.list.map((c) => <option value={c.v} selected={c.v.startsWith(def.to + '|')}>{c.label}</option>)}</optgroup>)
+                  : uaSelect.map((c) => <option value={c.v} selected={c.v.startsWith(def.to + '|')}>{c.label}</option>)}
+                <option value="">Інше місто</option>
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <span id={`tr-n-${p.kind}`}>Кількість авто</span>
+            <div class="seg tr-seg" role="radiogroup" aria-labelledby={`tr-n-${p.kind}`}>
+              {Array.from({ length: maxCars }, (_, i) => i + 1).map((n) => (
+                <button type="button" role="radio" aria-checked={n === 1 ? 'true' : 'false'} aria-pressed={n === 1 ? 'true' : 'false'} data-n={n}>{n}</button>
+              ))}
+            </div>
+          </div>
+          <ul class="tr-offer-mini">
+            {[...p.rates.filter((r) => r.note).map((r) => r.note!), ...(p.bulkRate ? [p.bulkRate.note] : [])].filter((v, i, a) => a.indexOf(v) === i).map((t) => <li><Icon name="Percent" size={16} />{t}</li>)}
+          </ul>
+          <p class="muted" style="font-size:14px">Немає вашого міста у списку? Оберіть «Інше місто» — менеджер розрахує вартість індивідуально.</p>
+        </div>
+        <div class="calc__out" aria-live="polite">
+          <div class="calc__total"><span>{p.costLabel} (орієнтовно)</span><b data-o="total">—</b></div>
+          <dl class="calc__rows">
+            <div><dt>Маршрут</dt><dd data-o="route">—</dd></div>
+            <div><dt>Відстань (орієнтовно)</dt><dd data-o="dist">—</dd></div>
+            <div><dt>Кількість авто</dt><dd data-o="n">1</dd></div>
+            <div><dt>Вартість 1 км</dt><dd data-o="km">—</dd></div>
+          </dl>
+          <p class="tr-disc" data-o="disc" hidden></p>
+          <p class="calc__note">*Калькулятор показує приблизну вартість: відстань між центрами міст × 2 × вартість 1 км. Точну вартість підтвердить менеджер.</p>
+          <button class="btn btn--lg btn--block" type="button" data-lead data-lead-form={`${p.form} (калькулятор)`} data-lead-title="Підтвердити вартість" data-lead-sub="Менеджер з логістики уточнить маршрут, дату й назве точну вартість." data-lead-btn="Отримати точну ціну" data-tr-cta>Отримати точну ціну<Icon name="ArrowRight" size={18} /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Чому Komis Auto</span><h2>Наші переваги</h2></div></div>
+      <div class:list={['feat-grid', 'tr-adv', { 'tr-adv--5': p.advantages.length === 10 }]}>
+        {p.advantages.map((a, i) => (
+          <div class="feat" data-reveal={String((i % 3) * 70)}>
+            <span class="feat__ic"><Icon name={a.icon} size={24} /></span>
+            <h3>{a.t}</h3>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--tight" style="padding-top:0">
+    <div class="wrap">
+      <div class="promo tr-promo" data-reveal>
+        <div class="promo__big">−{p.offer[0].match(/\d+%/)?.[0]}</div>
+        <div>
+          <span class="kicker">Спеціальна пропозиція</span>
+          <h2 class="tr-promo__t">{p.offer.join('. ')}</h2>
+          <p>Зателефонуйте нам: <a href={tel(p.phone)}><b>{p.phone}</b></a></p>
+        </div>
+        <button class="btn" type="button" data-lead data-lead-form={`${p.form} (спецпропозиція)`} data-lead-title="Перевезення кількох авто" data-lead-sub={p.offer.join('. ')} data-lead-btn="Замовити дзвінок">Замовити дзвінок</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--night">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Процес</span><h2>Ми працюємо таким чином</h2></div></div>
+      <div class="tr-steps"><Steps items={steps} cols={3} /></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Автопарк Komis Auto</span>
+        <h2>{p.about.title}</h2>
+        {p.about.text.map((t) => <p class="muted">{t}</p>)}
+        <ul class="tr-fleet">
+          {fleet.map((f) => (
+            <li>
+              <span class="tr-fleet__img"><img src={u(f.img)} alt="" width={f.w} height="79" loading="lazy" /></span>
+              <b>{f.t}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="tr-truck" data-reveal>
+        <img src={u(p.truck)} alt="Евакуатор Komis Auto з автомобілем на платформі" width="783" height="255" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <Reviews items={p.reviews} title="Відгуки клієнтів" id={`rev-${p.kind}`} />
+
+  <Faq items={p.faq}>
+    <a class="btn btn--ghost" href={tel(p.phone)}><Icon name="Phone" size={18} />{p.phone}</a>
+  </Faq>
+
+  <Cta title={p.ctaTitle} text={p.ctaText} phone={p.phone} form={`${p.form} (CTA)`} button="Замовити дзвінок" />
+</Base>
+
+<style is:global>
+  .tr-hero__links { margin-top: 26px !important; gap: 20px; }
+  .tr-hero__phone { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font: 700 18px/1 var(--display); }
+  .tr-hero__phone:hover { color: #ffb4b0; }
+  .tr-intro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+  .tr-intro__i { border: 1px solid var(--line); border-radius: var(--r-l); padding: clamp(20px, 2.4vw, 28px); display: grid; gap: 12px; align-content: start; background: #fff; }
+  .tr-intro__i h3 { font-size: 19px; }
+  .tr-intro__i p { color: var(--muted); font-size: 15px; }
+  .tr-intro__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+  .tr-seg { display: flex; width: 100%; }
+  .tr-seg button { flex: 1; min-height: 44px; font-size: 16px; }
+  .tr-offer-mini { list-style: none; margin: 0; display: grid; gap: 8px; background: var(--red-50); color: var(--red-700); border-radius: var(--r-s); padding: 14px 16px; font-size: 14.5px; font-weight: 600; }
+  .tr-offer-mini li { display: flex; gap: 10px; align-items: flex-start; }
+  .tr-offer-mini .ico { flex: none; margin-top: 2px; }
+  .tr-disc { background: rgba(221, 24, 17, .18); color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
+  .calc__rows dd[data-o='route'] { white-space: normal; text-align: right; }
+  .tr-adv h3 { font-size: 18px; line-height: 1.3; }
+  .tr-promo { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .tr-promo__t { font-size: clamp(20px, 2.2vw, 28px); margin: 8px 0 6px; }
+  .tr-promo a { color: #fff; }
+  .tr-fleet { list-style: none; padding: 0; margin: 8px 0 0 !important; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .tr-fleet li { border: 1px solid var(--line); border-radius: var(--r-m); padding: 16px 14px; display: grid; gap: 12px; align-content: start; }
+  .tr-fleet__img { height: 40px; display: flex; align-items: center; }
+  .tr-fleet__img img { height: 34px; width: auto; }
+  .tr-fleet b { font-size: 14.5px; line-height: 1.3; }
+  .tr-truck { background: var(--bg-2); border-radius: var(--r-l); padding: clamp(28px, 5vw, 64px) clamp(16px, 3vw, 32px); position: relative; overflow: hidden; }
+  .tr-truck::before { content: ''; position: absolute; left: 0; right: 0; bottom: 24%; height: 2px; background: repeating-linear-gradient(90deg, var(--line-2) 0 14px, transparent 14px 28px); }
+  .tr-truck img { position: relative; width: 100%; height: auto; }
+  @media (min-width: 1025px) {
+    .tr-adv--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tr-adv--5 > *:not(:nth-child(3n + 1)) { padding-left: 0; border-left: 0; }
+    .tr-adv--5 > *:not(:nth-child(5n + 1)) { padding-left: clamp(18px, 2.4vw, 30px); border-left: 1px solid var(--line); }
+  }
+  @media (max-width: 900px) { .tr-steps .step { margin-top: 0 !important; } }
+  @media (max-width: 1024px) { .tr-intro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .tr-promo { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 860px) { .tr-adv { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tr-adv > * { padding-left: 0 !important; border-left: 0 !important; } .tr-adv > *:nth-child(2n) { padding-left: 18px !important; border-left: 1px solid var(--line) !important; } }
+  @media (max-width: 560px) { .tr-intro { grid-template-columns: minmax(0, 1fr); } .tr-fleet { grid-template-columns: minmax(0, 1fr); } .tr-fleet li { grid-template-columns: 120px 1fr; align-items: center; } .tr-adv { grid-template-columns: minmax(0, 1fr); } .tr-adv > *:nth-child(2n) { padding-left: 0 !important; border-left: 0 !important; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tr-calc]').forEach((box) => {
+    const rates: { n: number; km: number; note?: string }[] = JSON.parse(box.dataset.rates!);
+    const bulk: { perCar: number; note: string } | null = box.dataset.bulk ? JSON.parse(box.dataset.bulk) : null;
+    const factor = Number(box.dataset.factor) || 1.25;
+    const from = box.querySelector<HTMLSelectElement>('[name=from]')!;
+    const to = box.querySelector<HTMLSelectElement>('[name=to]')!;
+    const seg = box.querySelectorAll<HTMLButtonElement>('[data-n]');
+    const o = (k: string) => box.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+    const cta = box.querySelector<HTMLButtonElement>('[data-tr-cta]')!;
+    let n = 1;
+    const parse = (v: string) => { const [name, la, lo] = v.split('|'); return { name, la: +la, lo: +lo }; };
+    const hav = (a: { la: number; lo: number }, b: { la: number; lo: number }) => {
+      const R = 6371, r = Math.PI / 180;
+      const dLa = (b.la - a.la) * r, dLo = (b.lo - a.lo) * r;
+      const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dLo / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    };
+    const fmt = (x: number) => '$' + Math.round(x).toLocaleString('uk-UA').replace(/\s/g, ' ');
+    function calc() {
+      const fv = from.value, tv = to.value;
+      const r = rates.find((x) => x.n === n);
+      const km = r ? r.km : bulk ? bulk.perCar * n : 0;
+      const note = r ? r.note : bulk?.note;
+      o('n').textContent = String(n);
+      o('km').textContent = '$' + (Number.isInteger(km * 100) ? String(+km.toFixed(2)) : km.toFixed(1));
+      const disc = o('disc');
+      disc.hidden = !note; disc.textContent = note || '';
+      if (!fv || !tv) {
+        o('total').innerHTML = '<span style="font-size:.5em">індивідуально</span>';
+        o('route').textContent = [fv ? parse(fv).name : 'інше місто', tv ? parse(tv).name : 'інше місто'].join(' → ');
+        o('dist').textContent = 'уточнить менеджер';
+        cta.dataset.leadMeta = `Маршрут: ${o('route').textContent} · ${n} авто`;
+        return;
+      }
+      const a = parse(fv), b = parse(tv);
+      o('route').textContent = `${a.name} → ${b.name}`;
+      if (a.name === b.name) {
+        o('total').innerHTML = '<span style="font-size:.5em">індивідуально</span>';
+        o('dist').textContent = 'у межах міста';
+        cta.dataset.leadMeta = `Маршрут: ${a.name} (по місту) · ${n} авто`;
+        return;
+      }
+      const dist = Math.round(hav(a, b) * factor / 10) * 10;
+      const total = dist * 2 * km;
+      o('dist').textContent = `≈ ${dist.toLocaleString('uk-UA').replace(/\s/g, ' ')} км`;
+      o('total').textContent = '≈ ' + fmt(total);
+      cta.dataset.leadMeta = `${a.name} → ${b.name} · ${n} авто · орієнтовно ${fmt(total)}`;
+    }
+    seg.forEach((b) => b.addEventListener('click', () => {
+      n = Number(b.dataset.n);
+      seg.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.setAttribute('aria-pressed', String(on)); });
+      calc();
+    }));
+    from.addEventListener('change', calc);
+    to.addEventListener('change', calc);
+    calc();
+  });
+</script>

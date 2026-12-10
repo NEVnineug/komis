@@ -1,0 +1,327 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import Steps from '../../components/Steps.astro';
+import Reviews from '../../components/Reviews.astro';
+import CarCard from '../../components/CarCard.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+import YouTube from '../../components/YouTube.astro';
+import { cars, u } from '../../lib/util';
+import { phones, tel } from '../../config';
+import { reviews } from '../../data/reviews';
+import '../../styles/import.css';
+
+const Y = new Date().getFullYear();
+const years = Array.from({ length: 21 }, (_, i) => Y - i);
+const volumes = Array.from({ length: 58 }, (_, i) => (0.8 + i * 0.1).toFixed(1));
+const euCars = cars.filter((c) => c.origin === 'Європа');
+
+const examples = [
+  ['c1-2013', 'C1 2013', 5000], ['i10-2008', 'i10 2008', 5000], ['logan-2007', 'Logan 2007', 5500],
+  ['308-2008', '308 2008', 6000], ['c4-2009', 'C4 2009', 6000], ['scenik-2007', 'Scenic 2007', 6500],
+  ['civic-2007', 'Civic 2007', 7000], ['s-max-2011', 'S-Max 2011', 7500], ['focus-2010', 'Focus 2010', 8000],
+  ['v50-2011', 'V50 2011', 8000], ['fluence-2016', 'Fluence 2016', 9000], ['new__ka', '308 2015', 9500],
+] as const;
+
+const countries = ['Австрія', 'Бельгія', 'Данія', 'Іспанія', 'Італія', 'Литва', 'Люксембург', 'Нідерланди', 'Німеччина', 'Польща', 'Франція', 'Швейцарія', 'Швеція'];
+---
+<Base
+  title="Авто з Європи під ключ — підбір, доставка, розмитнення"
+  description="Пригін авто з Європи під ключ від Komis Auto: підбір, перевірка, торги, доставка, розмитнення та сертифікація. На 30–40% дешевше, ніж аналогічне авто на внутрішніх номерах. Калькулятор вартості."
+>
+  <PageHero
+    crumbs={[{ label: 'Пригін авто' }, { label: 'Авто з Європи' }]}
+    chips={['Підбір', 'Покупка', 'Доставка']}
+    title="Автомобілі з Європи під ключ"
+    sub="Надійне авто з сучасною комплектацією навіть при обмеженому бюджеті. Підберемо, перевіримо, доставимо й розмитнимо — ви отримуєте авто, готове до постановки на облік."
+    list={[
+      'На <b>30–40% дешевше</b>, ніж аналогічне авто на внутрішніх номерах',
+      'Перевіряємо технічний стан та історію кожного авто',
+      'Офіційний договір з ТОВ — угода має юридичну силу',
+    ]}
+    form="Авто з Європи: hero"
+    formTitle="Безкоштовний підбір авто з Європи"
+    formSub="Розкажіть, яке авто шукаєте — менеджер підбере варіанти під ваш бюджет."
+    button="Підібрати авто"
+    extras={[{ name: 'wish', label: 'Яке авто шукаєте', type: 'text', placeholder: 'Марка, модель, бюджет' }]}
+  />
+
+  <!-- CALCULATOR -->
+  <section class="band band--gray" id="calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="imp-calc-head">
+        <div class="sh__txt">
+          <span class="kicker">Калькулятор</span>
+          <h2 id="calc-h">Розрахуйте вартість авто з Європи під ключ</h2>
+          <p class="lead">Вкажіть ціну авто в Європі та його параметри — калькулятор покаже орієнтовну суму з податками, доставкою, сертифікацією та нашими послугами.</p>
+        </div>
+      </div>
+      <div class="calc imp-calc" data-eu-calc>
+        <form class="calc__in" onsubmit="return false">
+          <label class="field">
+            <span>Ціна авто в Європі, €</span>
+            <input class="input" type="number" name="price" min="500" step="100" value="2500" inputmode="numeric" />
+          </label>
+          <div class="row2">
+            <label class="field">
+              <span>Рік випуску</span>
+              <select class="select" name="year">
+                {years.map((y, i) => <option value={y} selected={y === Y - 5}>{i === years.length - 1 ? `${y} і старше` : y}</option>)}
+              </select>
+            </label>
+            <label class="field">
+              <span>Об’єм двигуна, л</span>
+              <select class="select" name="volume">
+                {volumes.map((v) => <option value={v} selected={v === '1.6'}>{v}</option>)}
+              </select>
+            </label>
+          </div>
+          <div class="field">
+            <span>Тип палива</span>
+            <div class="seg" role="group" aria-label="Тип палива" data-seg="fuel">
+              <button type="button" aria-pressed="true" data-v="Бензин">Бензин</button>
+              <button type="button" aria-pressed="false" data-v="Дизель">Дизель</button>
+            </div>
+          </div>
+          <div class="imp-calc__assume">
+            Розрахунок у доларах США. Включає оцінку авто, мито 10%, акциз, ПДВ 20%, пенсійний фонд, доставку, сертифікацію, експортні документи, послуги брокера та комісію Komis Auto.
+          </div>
+        </form>
+        <div class="calc__out" aria-live="polite">
+          <div class="calc__total"><span>Орієнтовна вартість під ключ</span><b data-o="total">—</b></div>
+          <dl class="calc__rows">
+            <div><dt>Оцінка авто</dt><dd data-o="ocinka"></dd></div>
+            <div><dt>Мито <small>10%</small></dt><dd data-o="muto"></dd></div>
+            <div><dt>Акциз</dt><dd data-o="acciz"></dd></div>
+            <div><dt>ПДВ <small>20%</small></dt><dd data-o="nds"></dd></div>
+            <div><dt>Пенсійний фонд <small data-o="pf"></small></dt><dd data-o="fond"></dd></div>
+            <div><dt>Доставка</dt><dd>$600</dd></div>
+            <div><dt>Сертифікація</dt><dd data-o="sert"></dd></div>
+            <div><dt>Експортна документація</dt><dd>$80</dd></div>
+            <div><dt>Послуги брокера</dt><dd>$200</dd></div>
+            <div><dt>Комісія банку</dt><dd data-o="bank"></dd></div>
+            <div><dt>Комісія Komis Auto</dt><dd>$700</dd></div>
+          </dl>
+          <p class="calc__note">*Калькулятор надає приблизну вартість. Точну суму менеджер розрахує під конкретне авто.</p>
+          <button class="btn btn--lg btn--block" type="button" data-lead data-calc-cta data-lead-form="Авто з Європи: калькулятор" data-lead-title="Отримати точний розрахунок" data-lead-sub="Менеджер перевірить розрахунок під конкретне авто та підбере варіанти в Європі." data-lead-img={u('/img/examples/eu/focus-2010.webp')} data-lead-btn="Отримати розрахунок">Отримати точний розрахунок<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXAMPLES -->
+  <section class="band" aria-labelledby="ex-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Реальні угоди</span><h2 id="ex-h">Приклади цін на авто з Європи</h2><p class="lead">На фото — ціна покупки в Європі, у підписі — вартість під ключ.</p></div>
+        <button class="btn" type="button" data-lead data-lead-form="Авто з Європи: приклади цін" data-lead-title="Безкоштовний розрахунок" data-lead-sub="Назвіть модель і бюджет — порахуємо вартість авто з Європи під ключ." data-lead-btn="Розрахувати">Безкоштовно розрахувати вартість<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+      </div>
+      <div class="imp-ex">
+        {examples.map(([f, name, p]) => (
+          <figure data-reveal>
+            <img src={u(`/img/examples/eu/${f}.webp`)} alt={`Авто з Європи: ${name}`} width="300" height="300" loading="lazy" decoding="async" />
+            <figcaption>під ключ<b>${p.toLocaleString('uk-UA').replace(/\s/g, ' ')}</b></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="band band--gray" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">8 етапів</span><h2 id="how-h">Як ми здійснюємо пригін авто з Європи</h2><p class="lead">Вам не потрібно самостійно брати участь в аукціонах — ми викуповуємо авто під ключ.</p></div>
+      </div>
+      <Steps items={[
+        { t: 'Консультація', d: 'Відповідаємо на всі питання щодо купівлі вживаного авто з Європи.' },
+        { t: 'Договір', d: 'Підписуємо двосторонній договір про співробітництво.' },
+        { t: 'Підбір', d: 'Підбираємо декілька варіантів авто під ваші вимоги та бюджет.' },
+        { t: 'Перевірка', d: 'Ретельно перевіряємо технічний стан і історію експлуатації.' },
+        { t: 'Торги', d: 'Беремо участь у торгах, якщо авто представлене на аукціоні.' },
+        { t: 'Доставка', d: 'Організовуємо доставку автомобіля в Україну.' },
+        { t: 'Розмитнення', d: 'Готуємо документи для митного оформлення.' },
+        { t: 'Сертифікація', d: 'Сертифікуємо авто на відповідність вимогам законодавства.' },
+      ]} />
+    </div>
+  </section>
+
+  <!-- GUARANTEES -->
+  <section class="band" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt"><span class="kicker">Чому Komis Auto</span><h2 id="why-h">10 років пригону авто з Європи</h2></div>
+      </div>
+      <div class="imp-cards">
+        <article class="imp-card" data-reveal>
+          <div class="imp-card__h"><span class="feat__ic"><Icon name="BadgeCheck" size={24} /></span><h3>Гарантія</h3></div>
+          <p>Надаємо послугу пригону авто з європейських країн вже 10 років. Komis Auto — офіційне ТОВ, тому угоди, укладені з нами, мають юридичну силу.</p>
+        </article>
+        <article class="imp-card" data-reveal="80">
+          <div class="imp-card__h"><span class="feat__ic"><Icon name="Search" size={24} /></span><h3>Якість</h3></div>
+          <p>Викуповуємо та доставляємо лише перевірені авто. Ретельно перевіряємо кожен лот і запитуємо документи. Користуємося бізнес-ліцензіями на аукціонах — маємо доступ до закритих торгів будь-якого типу з найменшими зборами.</p>
+        </article>
+        <article class="imp-card" data-reveal>
+          <div class="imp-card__h"><span class="feat__ic"><Icon name="FileCheck2" size={24} /></span><h3>Розмитнення</h3></div>
+          <p>Після викупу та доставки допомагаємо розмитнити авто. Вартість залежить від типу та об’єму двигуна, року випуску та ціни авто.</p>
+          <a class="link" href={u('/customs/')}>Послуги брокера<Icon name="ArrowRight" size={16} /></a>
+        </article>
+        <article class="imp-card" data-reveal="80">
+          <div class="imp-card__h"><span class="feat__ic"><Icon name="KeyRound" size={24} /></span><h3>Під ключ</h3></div>
+          <p>Популярні моделі продаються на електронних торгах. Вам не потрібно самостійно брати в них участь — представники Komis Auto викуповують авто під ключ.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY EUROPE -->
+  <section class="band band--tight band--gray" aria-labelledby="eu-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Переваги авто з Європи</span>
+        <h2 id="eu-h">Доглянуті авто з повною історією обслуговування</h2>
+        <p class="lead">Авто з Європи повноцінно обслуговують, а власники не економлять на матеріалах. Тому такі авто мають гарний технічний стан і бездоганний зовнішній вигляд — від недорогих седанів бізнес-класу до малолітражок і універсалів.</p>
+        <h3 style="font-size:18px;margin-top:28px">Що варто враховувати при виборі</h3>
+        <ul class="checklist">
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Пробіг</b> — бажано, щоб він був підкріплений сервісною книжкою</span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Рік виробництва</b></span></li>
+          <li><Icon name="Check" size={20} stroke={2.5} /><span><b>Заміна запчастин</b> та пошкодження під час експлуатації</span></li>
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="imp-card">
+          <h3>Ми гарантуємо</h3>
+          <ul class="checklist" style="margin-top:4px">
+            <li><Icon name="CircleCheck" size={20} /><span>швидку та безпечну доставку автомобіля</span></li>
+            <li><Icon name="CircleCheck" size={20} /><span>допомогу в оформленні пригнаного авто</span></li>
+            <li><Icon name="CircleCheck" size={20} /><span>офіційну силу укладеної угоди</span></li>
+            <li><Icon name="CircleCheck" size={20} /><span>супровід на всіх етапах співпраці</span></li>
+          </ul>
+        </div>
+        <div class="imp-card">
+          <h3>Країни, з яких пригоняємо авто</h3>
+          <div class="imp-countries">{countries.map((c) => <span>{c}</span>)}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREDIT + TRADE-IN -->
+  <section class="band band--tight">
+    <div class="wrap imp-duo">
+      <article class="imp-duo__i imp-duo__i--red" data-reveal>
+        <div>
+          <span class="kicker">Кредит</span>
+          <h2 style="margin-top:12px">Авто з Європи в кредит</h2>
+          <p>Розкажемо, як придбати автомобіль з Європи в кредит, і підберемо умови разом із банками-партнерами.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--light" href={u('/credit/')}>Умови кредиту<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <a class="btn btn--outline-light" href={tel(phones.main)}><Icon name="Phone" size={18} />{phones.main}</a>
+        </div>
+      </article>
+      <article class="imp-duo__i imp-duo__i--dark" data-reveal="100">
+        <div>
+          <span class="kicker">Trade-In</span>
+          <h2 style="margin-top:12px">Обміняйте своє авто на авто з Європи</h2>
+          <p>Обмін вашого авто на автомобіль з Європи за програмою Trade-In — з вашою або нашою доплатою.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href={u('/buyback/')}>Як працює Trade-In<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+          <button class="btn btn--outline-light" type="button" data-lead data-lead-form="Авто з Європи: Trade-In" data-lead-title="Обмін за Trade-In" data-lead-sub="Залиште номер — оцінимо ваше авто й підберемо авто з Європи.">Замовити дзвінок</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CARS -->
+  {euCars.length > 0 && (
+    <section class="band band--gray" aria-labelledby="cars-h">
+      <div class="wrap">
+        <div class="sh">
+          <div class="sh__txt"><span class="kicker">Вже в Україні</span><h2 id="cars-h">Авто з Європи в наявності</h2><p class="lead">Не хочете чекати? {euCars.length} пригнаних з Європи авто можна оглянути на майданчиках у Хмельницькому та Вінниці.</p></div>
+          <a class="link" href={u('/catalog/?origin=Європа')}>Усі авто з Європи<Icon name="ArrowRight" size={16} /></a>
+        </div>
+        <div class="cars imp-cars">{euCars.slice(0, 4).map((c) => <CarCard car={c} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <!-- VIDEO + REVIEWS -->
+  <section class="band" aria-labelledby="vid-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="kicker">Відгук на відео</span>
+        <h2 id="vid-h">Пригін авто з Німеччини: історія клієнта</h2>
+        <p class="lead">Як проходить покупка, доставка та оформлення авто з Європи — розповідає клієнт Komis Auto.</p>
+        <a class="link" href={u('/reviews/')}>Усі відгуки<Icon name="ArrowRight" size={16} /></a>
+      </div>
+      <div data-reveal><YouTube id="3Qq4eumSFUw" title="Пригін авто з Німеччини. Komis Auto, Хмельницький" /></div>
+    </div>
+  </section>
+  <Reviews items={reviews.customs} title="Відгуки клієнтів про пригін з Європи" />
+
+  <!-- RELATED -->
+  <section class="band band--tight" aria-labelledby="rel-h">
+    <div class="wrap">
+      <h2 id="rel-h" style="font-size:clamp(22px,2.2vw,28px);margin-bottom:20px">Також допоможемо з</h2>
+      <nav class="imp-rel" aria-labelledby="rel-h">
+        <a href={u('/dogovir-kupivli-prodazhu-khmelnytskyi/')}><Icon name="FileText" size={20} />Договір купівлі-продажу<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/insurance/')}><Icon name="ShieldCheck" size={20} />Страхування авто<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/customs/')}><Icon name="FileCheck2" size={20} />Розмитнення / брокер<Icon name="ArrowRight" size={16} /></a>
+        <a href={u('/credit/')}><Icon name="Landmark" size={20} />Кредит на авто<Icon name="ArrowRight" size={16} /></a>
+      </nav>
+    </div>
+  </section>
+
+  <Cta title="Потрібна допомога у виборі автомобіля?" text="Ваш персональний менеджер підбере модель під бюджет і побажання та знайде найкращі цінові пропозиції в Європі." form="Авто з Європи: CTA" />
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .imp-cars { --cols: 4; }
+  @media (max-width: 1024px) { .imp-cars { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(260px, 78%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .imp-cars > * { scroll-snap-align: start; } }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-eu-calc]');
+  if (root) {
+    const form = root.querySelector('form')!;
+    const EUR = 34.1, USD = 28.3; // курси з оригінального калькулятора
+    const fmt = (n: number) => '$' + Math.round(n).toLocaleString('uk-UA').replace(/\s/g, ' ');
+    const out = (k: string, v: string) => root.querySelectorAll(`[data-o="${k}"]`).forEach((e) => (e.textContent = v));
+    let fuel = 'Бензин';
+    const calc = () => {
+      const price = Math.max(0, Number((form.elements.namedItem('price') as HTMLInputElement).value) || 0);
+      const year = Number((form.elements.namedItem('year') as HTMLSelectElement).value);
+      const vol = Number((form.elements.namedItem('volume') as HTMLSelectElement).value);
+      const age = Math.min(15, Math.max(1, new Date().getFullYear() - year - 1));
+      const ocinka = Math.round((price * EUR) / USD);
+      const muto = Math.round(0.1 * ocinka);
+      const acciz = Math.round(((fuel === 'Бензин' ? 50 : 75) * vol * age * EUR) / USD);
+      const nds = Math.round(0.2 * (ocinka + muto + acciz));
+      const rate = ocinka <= 290730 / USD ? 0.03 : ocinka <= 510980 / USD ? 0.04 : 0.05;
+      const fond = Math.round((ocinka + muto + acciz) * rate);
+      const sert = Math.round(2700 / USD);
+      const bank = Math.round(31 + 0.0008 * ocinka);
+      const total = ocinka + muto + acciz + nds + fond + sert + 600 + 200 + 700 + bank + 80;
+      out('ocinka', fmt(ocinka)); out('muto', fmt(muto)); out('acciz', fmt(acciz)); out('nds', fmt(nds));
+      out('pf', `${Math.round(rate * 100)}%`); out('fond', fmt(fond)); out('sert', fmt(sert)); out('bank', fmt(bank));
+      out('total', fmt(total));
+      const cta = root.querySelector<HTMLElement>('[data-calc-cta]')!;
+      cta.dataset.leadCar = `Авто з Європи: ${price} €, ${year} р., ${fuel.toLowerCase()} ${vol} л`;
+      cta.dataset.leadMeta = `Орієнтовно ${fmt(total)} під ключ`;
+    };
+    root.querySelector('[data-seg="fuel"]')!.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button'); if (!b) return;
+      fuel = b.dataset.v!;
+      b.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      calc();
+    });
+    form.addEventListener('input', calc);
+    form.addEventListener('change', calc);
+    calc();
+  }
+</script>

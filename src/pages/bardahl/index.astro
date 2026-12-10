@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import Branches from '../../components/Branches.astro';
+import { u } from '../../lib/util';
+import { phones, tel, hours } from '../../config';
+---
+<Base
+  title="Моторні мастила Bardahl — офіційний дистриб’ютор в Україні"
+  description="Моторні мастила Bardahl від Komis Auto — офіційного дистриб’ютора в Україні. Замовте мастило в Хмельницькому чи Вінниці: залиште заявку або зателефонуйте 077 074 7779."
+>
+  <section class="bdl">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Мастила Bardahl' }]} />
+      <div class="bdl__grid">
+        <div class="bdl__txt">
+          <img class="bdl__logo" src={u('/img/partners/bardahl-logo.webp')} alt="Bardahl" width="240" height="240" />
+          <span class="kicker">Офіційний дистриб’ютор в Україні</span>
+          <h1>Моторні мастила Bardahl</h1>
+          <p class="lead">Komis Auto — офіційний дистриб’ютор моторних мастил Bardahl в Україні. Залиште заявку — менеджер допоможе підібрати мастило та оформить замовлення.</p>
+          <div class="bdl__can"><img src={u('/img/partners/bardahl-can.webp')} alt="Моторне мастило Bardahl — каністра" width="450" height="181" /></div>
+        </div>
+        <div class="lead-card" id="order" data-reveal>
+          <h2 class="bdl__form-h">Замовити мастило</h2>
+          <p class="lead-card__sub">Вкажіть, що потрібно, — ми передзвонимо й уточнимо деталі.</p>
+          <LeadForm
+            form="Bardahl: замовлення"
+            button="Замовити"
+            extras={[{ name: 'need', label: 'Що потрібно (необов’язково)', type: 'textarea', placeholder: 'Наприклад: марка й модель авто, тип мастила, обʼєм' }]}
+          />
+          <div class="bdl__call">
+            <span>Є питання?</span>
+            <a href={tel(phones.main)}><Icon name="Phone" size={18} /><b>{phones.main}</b></a>
+            <small>{hours.map((h) => `${h.days} ${h.time}`).join(', ')}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .bdl { background: linear-gradient(180deg, var(--bg-2), #fff); padding: 20px 0 clamp(48px, 7vw, 96px); position: relative; overflow: hidden; isolation: isolate; }
+  .bdl::after { content: ''; position: absolute; right: -8%; top: 0; width: 34%; height: 100%; background: var(--red); clip-path: polygon(40% 0, 100% 0, 100% 100%, 0 100%); z-index: -1; opacity: .95; }
+  .bdl__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 440px); gap: clamp(28px, 5vw, 80px); align-items: center; margin-top: clamp(24px, 4vw, 48px); }
+  .bdl__txt > * + * { margin-top: 18px; }
+  .bdl__logo { width: 96px; height: 96px; border-radius: var(--r); box-shadow: var(--shadow-1); background: #fff; }
+  .bdl__txt h1 { font-size: clamp(36px, 5vw, 64px); max-width: 14ch; }
+  .bdl__can { margin-top: clamp(24px, 4vw, 40px); max-width: 460px; }
+  .bdl__can img { width: 100%; height: auto; filter: drop-shadow(0 24px 32px rgba(0, 0, 0, .18)); }
+  .bdl__form-h { font-size: 22px; }
+  .bdl__call { display: grid; gap: 4px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .bdl__call span { font-weight: 650; }
+  .bdl__call a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .bdl__call a .ico { color: var(--red); }
+  .bdl__call b { font: 800 22px/1.1 var(--display); }
+  .bdl__call small { color: var(--muted); font-size: 13px; }
+  @media (max-width: 900px) {
+    .bdl__grid { grid-template-columns: minmax(0, 1fr); }
+    .bdl::after { width: 60%; height: 220px; top: auto; bottom: 0; }
+  }
+</style>

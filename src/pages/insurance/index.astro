@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Cta from '../../components/Cta.astro';
+import Branches from '../../components/Branches.astro';
+
+const types = [
+  {
+    id: 'kasko',
+    t: 'КАСКО',
+    k: 'Захист вашого авто',
+    d: 'Страхування авто від угону та пошкоджень. Договір включає ризики викрадення, пожежі, стихійних лих, ДТП та протиправних дій третіх осіб щодо застрахованого майна (наприклад, вандалізму).',
+    pts: ['Діє на всій території країни', 'Стандартний поліс — на один рік', 'Страхова компанія покриває збитки власника у разі страхового випадку'],
+  },
+  {
+    id: 'oscpv',
+    t: 'Автоцивілка',
+    k: 'ОСЦПВ (ОСАГО)',
+    d: 'Страхування цивільно-правової відповідальності водія. Договір передбачає виплату коштів за шкоду чужому майну чи здоров’ю, якщо страхувальник став винуватцем ДТП, у якій брали участь дві сторони.',
+    pts: ['Компенсація видається постраждалому', 'Покриває шкоду майну та здоров’ю третіх осіб'],
+  },
+  {
+    id: 'green',
+    t: 'Зелена карта',
+    k: 'Для поїздок за кордон',
+    d: 'Страховий поліс, який зобов’язаний мати кожен водій, що виїжджає на своєму авто до країн — учасниць міжнародної системи автострахування «Green Card». За суттю близька до автоцивілки, але діє за межами країни, громадянином якої є страхувальник.',
+    pts: ['Діє в понад 40 країнах', 'Зокрема Німеччина, Польща, Франція, Туреччина, Естонія'],
+  },
+];
+
+const benefits = [
+  { t: 'Швидке оформлення', d: 'Усього 5 хвилин вашого часу. Не потрібно готувати документи чи їхати до страхового агента.', i: 'Timer' },
+  { t: 'Зручність', d: 'Електронний поліс у форматі PDF надходить на вашу e-mail і завжди під рукою — його можна зберегти на будь-якому носії.', i: 'FileText' },
+  { t: 'Безпечна оплата', d: 'Гарантія повернення коштів, якщо під час внесення даних була допущена помилка.', i: 'ShieldCheck' },
+  { t: 'Економія до 20%', d: 'Електронний поліс не включає витрати на друк, логістику та додаткову винагороду агенту.', i: 'PiggyBank' },
+];
+---
+<Base
+  title="Автострахування онлайн — КАСКО, автоцивілка, Зелена карта"
+  description="Страхування авто в Komis Auto: КАСКО, автоцивілка (ОСЦПВ) та Зелена карта. Електронний поліс за 5 хвилин, PDF на e-mail, економія до 20%. Для фізичних та юридичних осіб."
+>
+  <PageHero
+    crumbs={[{ label: 'Страхування' }]}
+    chips={['Швидко', 'Зручно', 'Безпечно', 'Економно']}
+    title="Автострахування онлайн"
+    sub="КАСКО, автоцивілка та Зелена карта. Електронний поліс має таку ж юридичну силу, як і роздрукований на папері."
+    list={['Оформлення <b>за 5 хвилин</b> — без візиту до агента', 'Поліс у PDF <b>на вашу e-mail</b>', 'Економія <b>до 20%</b> порівняно з паперовим полісом']}
+    bg="/img/photo/showroom.webp"
+    form="Страхування: заявка"
+    formTitle="Розрахувати страховку"
+    formSub="Залиште номер — підберемо поліс і назвемо вартість."
+    button="Отримати розрахунок"
+    extras={[{ name: 'insurance_type', label: 'Тип страхування', type: 'select', options: ['КАСКО', 'Автоцивілка (ОСЦПВ)', 'Зелена карта', 'Потрібна консультація'] }]}
+  />
+
+  <section class="band" aria-labelledby="ins-types-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Типи страхування</span><h2 id="ins-types-h">Оберіть поліс для свого авто</h2><p class="lead">Працюємо з фізичними та юридичними особами.</p></div></div>
+      <div class="ins-types">
+        {types.map((x, i) => (
+          <article class="ins-type" id={x.id} data-reveal={String(i * 80)}>
+            <span class="ins-type__n">0{i + 1}</span>
+            <div class="ins-type__h"><h3>{x.t}</h3><span>{x.k}</span></div>
+            <p>{x.d}</p>
+            <ul class="checklist">{x.pts.map((p) => <li><Icon name="Check" size={18} stroke={2.5} /><span>{p}</span></li>)}</ul>
+            <button class="btn btn--ghost btn--block" type="button" data-lead data-lead-form={`Страхування: ${x.t}`} data-lead-title={`Оформити ${x.t === 'Автоцивілка' ? 'автоцивілку' : x.t === 'Зелена карта' ? 'Зелену карту' : x.t}`} data-lead-sub="Залиште номер — менеджер уточнить дані авто та назве вартість поліса." data-lead-btn="Отримати розрахунок">Оформити поліс<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--gray" aria-labelledby="ins-why-h">
+    <div class="wrap ins-why">
+      <div class="stack">
+        <span class="kicker">Електронний поліс</span>
+        <h2 id="ins-why-h">Страховка онлайн — без черг і паперів</h2>
+        <p class="lead">Страховка гарантує надійний захист вашого автомобіля від пошкоджень чи втрати. Komis Auto оформлює автострахування онлайн, а електронний поліс має таку ж юридичну силу, як і паперовий.</p>
+      </div>
+      <div class="ins-why__grid">
+        {benefits.map((b, i) => (
+          <div class="feat" data-reveal={String(i * 60)}>
+            <span class="feat__ic"><Icon name={b.i} size={24} /></span>
+            <h3>{b.t}</h3>
+            <p>{b.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Cta
+    title="Бажаєте застрахувати своє авто?"
+    text="Якщо ви шукаєте автострахування в Хмельницькому — звертайтеся в Komis Auto. Пропонуємо вигідні умови для захисту майнових інтересів власника транспортного засобу. Працюємо з фізичними та юридичними особами."
+    form="Страхування: фінальна форма"
+  />
+
+  <Branches />
+</Base>
+
+<style is:global>
+  .ins-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); }
+  .ins-type { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .3s var(--ease), border-color .3s; }
+  .ins-type::before { content: ''; position: absolute; left: 0; top: 0; width: 64px; height: 4px; background: var(--red); }
+  .ins-type:hover { box-shadow: var(--shadow-2); border-color: transparent; }
+  .ins-type__n { position: absolute; right: 22px; top: 18px; font: 800 44px/1 var(--display); color: var(--bg-2); letter-spacing: -.04em; }
+  .ins-type__h h3 { font-size: clamp(24px, 2.4vw, 30px); }
+  .ins-type__h span { display: block; color: var(--red-700); font-weight: 650; font-size: 14px; margin-top: 4px; }
+  .ins-type > p { color: var(--muted); font-size: 15.5px; }
+  .ins-type .checklist { padding: 0; margin: 0; gap: 8px; font-size: 15px; font-weight: 550; }
+  .ins-type .btn { margin-top: auto; }
+  .ins-why { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .ins-why__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 3vw, 40px) clamp(20px, 3vw, 36px); }
+  @media (max-width: 960px) { .ins-types { grid-template-columns: minmax(0, 1fr); } .ins-why { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .ins-why__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

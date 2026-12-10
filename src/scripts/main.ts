@@ -62,10 +62,12 @@ document.addEventListener('click', (e) => {
   $('[data-modal-title]', modal)!.textContent = d.leadTitle || 'Замовити дзвінок';
   $('[data-modal-sub]', modal)!.textContent = d.leadSub || 'Залиште номер — менеджер передзвонить і відповість на всі питання.';
   const carBox = $('[data-modal-car]', modal)!;
-  if (d.leadCar) {
+  if (d.leadCar || d.leadMeta) {
     carBox.hidden = false;
-    ($('[data-modal-car-img]', modal) as HTMLImageElement).src = d.leadImg || '';
-    $('[data-modal-car-name]', modal)!.textContent = d.leadCar;
+    const img = $('[data-modal-car-img]', modal) as HTMLImageElement;
+    img.hidden = !d.leadImg;
+    if (d.leadImg) img.src = d.leadImg; else img.removeAttribute('src');
+    $('[data-modal-car-name]', modal)!.textContent = d.leadCar || '';
     $('[data-modal-car-meta]', modal)!.textContent = d.leadMeta || '';
   } else carBox.hidden = true;
   const f = $('form[data-lead-form]', modal) as HTMLFormElement;
@@ -73,6 +75,9 @@ document.addEventListener('click', (e) => {
   let carInput = f.elements.namedItem('car') as HTMLInputElement | null;
   if (!carInput) { carInput = document.createElement('input'); carInput.type = 'hidden'; carInput.name = 'car'; f.append(carInput); }
   carInput.value = d.leadCar || '';
+  let det = f.elements.namedItem('details') as HTMLInputElement | null;
+  if (!det) { det = document.createElement('input'); det.type = 'hidden'; det.name = 'details'; f.append(det); }
+  det.value = d.leadMeta || '';
   const btn = $('button[type=submit]', f)!;
   btn.firstChild!.textContent = d.leadBtn || 'Надіслати заявку';
   openOverlay(modal);

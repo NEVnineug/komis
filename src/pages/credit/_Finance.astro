@@ -1,0 +1,471 @@
+---
+// Спільний шаблон сторінок «Кредит» і «Лізинг» (файл з «_» не є маршрутом).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Steps from '../../components/Steps.astro';
+import Faq from '../../components/Faq.astro';
+import Reviews from '../../components/Reviews.astro';
+import Branches from '../../components/Branches.astro';
+import Logos from '../../components/Logos.astro';
+import CarCard from '../../components/CarCard.astro';
+import Cta from '../../components/Cta.astro';
+import { cars, u } from '../../lib/util';
+import { phones, tel } from '../../config';
+import { reviews } from '../../data/reviews';
+
+interface Props { mode: 'credit' | 'leasing' }
+const { mode } = Astro.props;
+const L = mode === 'leasing';
+const word = L ? 'лізинг' : 'кредит';
+const Word = L ? 'Лізинг' : 'Кредит';
+
+const hero = L
+  ? {
+      title: 'Лізинг на вживане авто',
+      sub: 'Підберемо авто та умови фінансування в Хмельницькому і Вінниці. Також для військових.',
+      list: ['<b>Без довідки</b> про доходи', 'Перший внесок <b>від 25%</b>', 'Ставка <b>від 29% річних</b>', 'Термін <b>від 1 місяця до 5 років</b>'],
+      chips: ['Також для військових', 'Рішення за 1 годину'],
+    }
+  : {
+      title: 'Кредит на вживане авто',
+      sub: 'Підберемо авто та вигідні умови в банках-партнерах — у Хмельницькому і Вінниці.',
+      list: ['<b>Без обов’язкового</b> КАСКО та страхування життя', 'Ставка <b>від 19% річних</b> у гривні', 'Термін <b>до 5 років</b>', 'Сума <b>до 1 000 000 грн</b>'],
+      chips: ['Рішення до 1 години', 'Видача авто в день звернення'],
+    };
+
+const stats = [
+  { v: '1000+', l: 'клієнтів щорічно' },
+  { v: L ? '300+' : '500+', l: 'повторних звернень' },
+  { v: '24', l: 'області, звідки до нас звертаються' },
+  { v: '1 500 000+', l: 'вартість усіх авто' },
+];
+
+const adv = L
+  ? [
+      { t: 'Найменша відсоткова ставка в Україні', i: 'Percent' },
+      { t: 'Працюємо з топ-3 лізинговими компаніями України', i: 'Handshake' },
+      { t: 'Швидке прийняття рішення — 1 година', i: 'Timer' },
+      { t: 'Найменший перший внесок в Україні — 25% від вартості авто', i: 'Wallet' },
+      { t: 'Без прив’язки до курсу долара або євро', i: 'Banknote' },
+      { t: 'Можливість поїхати за кордон на лізинговому авто', i: 'Plane' },
+    ]
+  : [
+      { t: 'Найменша відсоткова ставка в Україні', i: 'Percent' },
+      { t: 'Працюємо з найнадійнішими банками України', i: 'Landmark' },
+      { t: 'Видаємо кредит на суму до 1 000 000 грн', i: 'Wallet' },
+      { t: 'Продаємо авто в кредит з 2000 року', i: 'CalendarCheck' },
+      { t: 'Дострокове погашення без комісій', i: 'BadgeCheck' },
+    ];
+
+const docs = L ? ['Паспорт громадянина України', 'ІПН (ідентифікаційний код)'] : ['Паспорт громадянина України', 'ІПН (ідентифікаційний код)', 'Довідка про офіційне працевлаштування'];
+
+const steps = [
+  { t: 'Заявка', d: 'Ви залишаєте заявку на сайті або телефонуєте нам' },
+  { t: 'Консультація', d: `Кредитний менеджер зв’язується з вами, допомагає обрати авто та розраховує ${L ? 'лізинг' : 'кредит'}` },
+  { t: 'Документи', d: `Ви надаєте пакет документів для ухвалення рішення щодо ${L ? 'лізингу' : 'кредиту'}` },
+  { t: 'Оформлення', d: 'Ми готуємо документи для видачі авто' },
+  { t: 'Радість', d: 'Ви отримуєте своє авто' },
+];
+
+const cmp: [string, string, string][] = [
+  ['Офіційне підтвердження доходів', 'Не потрібне', 'Потрібне'],
+  ['Час прийняття рішення', 'до 1 години', 'від 2 до 14 днів'],
+  ['Одноразова комісія', 'Немає', 'Є'],
+  ['Видача авто', L ? 'до 2 робочих днів' : 'в день звернення', 'до 5 робочих днів'],
+  ['Валюта', 'гривня, без прив’язки до курсу', 'з прив’язкою до курсу іноземної валюти'],
+  ['Зміна графіку через курсові коливання', 'Ні', 'Так'],
+  ...(L
+    ? []
+    : ([
+        ['Відсоткова ставка', '19%', '36%'],
+        ['Термін кредитування', '5 років', '3 роки'],
+        ['Обов’язкове КАСКО', 'Ні', 'Так'],
+        ['Застава', 'Ні', 'Так'],
+      ] as [string, string, string][])),
+];
+
+const faq = L
+  ? [
+      { q: 'Яка відсоткова ставка?', a: 'Відсоткова ставка — 29% річних.' },
+      { q: 'Чи потрібне офіційне працевлаштування?', a: 'Офіційне працевлаштування не є обов’язковим.' },
+      { q: 'Які документи потрібні для покупки авто в лізинг?', a: 'Паспорт громадянина України та ІПН платника податків.' },
+      { q: 'На який термін можна оформити авто в лізинг?', a: 'На термін до 3 років.' },
+      { q: 'Що включає лізинговий платіж?', a: 'Тіло і відсоток по лізингу.' },
+      { q: 'Хто є власником авто в лізинг?', a: 'Лізингова компанія. Клієнт набуває права власності після повної виплати.' },
+      { q: 'Чи обов’язкове страхування автомобіля?', a: 'Додатково купувати страховку не потрібно: у графік щомісячних платежів уже враховано страховку від лізингової компанії.' },
+      { q: 'Чи можливе дострокове закриття?', a: 'Так, якщо ви хочете закрити лізинг достроково, ви маєте таку можливість.' },
+      { q: 'Чи зменшується графік щомісячних платежів при достроковому закритті?', a: 'Так.' },
+      { q: 'Чи можна платити більше за встановлений щомісячний платіж?', a: 'Так. Сума, яка перевищує щомісячний платіж, піде на погашення тіла лізингу.' },
+      { q: 'Чи можу я переоформити автомобіль на своє ім’я, якщо погашу лізинг достроково протягом 6 місяців?', a: 'Ні. Переоформлення автомобіля можливе через рік від дати укладання договору лізингу. Це обмеження встановлено Законом про лізинг (ст. 1, п. 2) і прописано в договорі лізингу.' },
+      { q: 'Що буде, якщо я не зможу вчасно сплатити лізинг?', a: 'Кожен клієнт має можливість взяти відстрочку на 3 місяці.' },
+      { q: 'Чи може лізингова компанія підвищити відсоткову ставку?', a: 'Ні.' },
+      { q: 'На який термін можна виїжджати за кордон на авто, оформленому в лізинг?', a: 'На термін до 2 тижнів.' },
+      { q: 'Чи можу я передавати автомобіль у користування іншим особам?', a: 'Так, можете.' },
+    ]
+  : [
+      { q: 'Який перший внесок?', a: 'Можна купити авто в кредит без першого внеску.' },
+      { q: 'Яка відсоткова ставка?', a: '19% річних.' },
+      { q: 'Чи потрібне офіційне працевлаштування?', a: 'Не обов’язкове.' },
+      { q: 'Які документи потрібні для покупки авто в кредит?', a: 'Паспорт громадянина України, ІПН платника податків та довідка про офіційне працевлаштування за останні 6 місяців.' },
+      { q: 'На який термін можна оформити авто в кредит?', a: 'На термін від 1 місяця до 5 років.' },
+      { q: 'Чи підлягає авто заставі?', a: 'Ні, не підлягає.' },
+      { q: 'Чи потрібне повне КАСКО?', a: 'Повне КАСКО не потрібне.' },
+      { q: 'Чи зможу я переоформити авто на себе?', a: 'Так, зможете.' },
+      { q: 'Чи можна виїжджати за кордон на авто, оформленому в кредит?', a: 'Так, можна.' },
+      { q: 'Чи можливе дострокове закриття?', a: 'Так, якщо ви хочете закрити кредит достроково, ви маєте таку можливість.' },
+      { q: 'Чи зменшується графік щомісячних платежів при достроковому закритті?', a: 'Так.' },
+      { q: 'Чи можна оформити авто на ФОП?', a: 'Так, можливо. Знадобиться декларація про доходи за останні 2 роки (виписка по рахунках ФОП).' },
+      { q: 'Чи можна оформити кредит на юридичну особу?', a: 'Так, можливо. Кредитні програми поширюються і на юридичних осіб.' },
+    ];
+
+const logos = L
+  ? [
+      { src: '/img/partners/automoney.webp', alt: 'Automoney' },
+      { src: '/img/partners/hapai.webp', alt: 'Хапай авто' },
+      { src: '/img/partners/planetavto.webp', alt: 'PlanetAvto' },
+    ]
+  : [
+      { src: '/img/banks/otp.webp', alt: 'ОТП Банк' },
+      { src: '/img/banks/pravex.webp', alt: 'Правекс Банк' },
+      { src: '/img/banks/ideabank.webp', alt: 'Ідея Банк' },
+      { src: '/img/banks/privat.webp', alt: 'ПриватБанк' },
+      { src: '/img/banks/accord.webp', alt: 'Аккордбанк' },
+      { src: '/img/banks/globus.webp', alt: 'Глобус Банк' },
+      { src: '/img/banks/oksi.webp', alt: 'ОКСІ Банк' },
+      { src: '/img/banks/taskom.webp', alt: 'Таскомбанк' },
+    ];
+
+const terms = L ? [1, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60] : [6, 12, 24, 36, 48, 60];
+const defTerm = L ? 36 : 60;
+const rate = L ? 0.3 : 0.19;
+const teaser = (L ? cars.filter((c) => c.lease) : cars).slice(0, 4);
+const pick = L ? reviews.leasing : reviews.credit;
+const formName = `${Word}: заявка`;
+---
+<Base
+  title={L ? 'Лізинг на вживане авто — без довідки про доходи, від 25% внеску' : 'Кредит на вживане авто — від 19% річних, без КАСКО'}
+  description={L
+    ? 'Лізинг на б/у авто в Хмельницькому та Вінниці: без довідки про доходи, перший внесок від 25%, від 29% річних, від 1 місяця до 5 років. Також для військових. Рішення за 1 годину.'
+    : 'Кредит на вживане авто в Хмельницькому та Вінниці: від 19% річних у гривні, до 5 років, до 1 000 000 грн, без обов’язкового КАСКО та страхування життя. Рішення до 1 години.'}
+>
+  <PageHero
+    crumbs={[{ label: L ? 'Лізинг на авто' : 'Кредит на авто' }]}
+    chips={hero.chips}
+    title={hero.title}
+    sub={hero.sub}
+    list={hero.list}
+    bg="/img/photo/kia-komis.webp"
+    form={formName}
+    formTitle={`Заявка на ${word}`}
+    formSub="Кредитний менеджер передзвонить, підбере авто та розрахує платіж."
+    button={`Отримати розрахунок`}
+  />
+
+  {L && (
+    <section class="band band--tight" id="promo" aria-labelledby="promo-h">
+      <div class="wrap fin-promo">
+        <div class="fin-promo__head" data-reveal>
+          <span class="tag tag--red">Акція з листопада по січень</span>
+          <h2 id="promo-h">4 безкоштовні ТО за вчасно оплачений лізинг</h2>
+          <p class="lead">Забудьте про непередбачені витрати на обслуговування авто. Оформіть лізинг з <b>Automoney</b> — і за вчасні щомісячні платежі отримуйте безкоштовне техобслуговування на СТО <b>Автотитул</b>, а згодом — знижку 15% на всі послуги СТО назавжди.</p>
+          <div class="fin-promo__logos">
+            <img src={u('/img/partners/automoney.webp')} alt="Automoney" width="500" height="54" loading="lazy" />
+            <img src={u('/img/partners/autotitul.webp')} alt="Автотитул" width="281" height="54" loading="lazy" />
+          </div>
+          <button class="btn" type="button" data-lead data-lead-form="Лізинг: акція 4 ТО" data-lead-title="Лізинг з 4 безкоштовними ТО" data-lead-sub="Залиште номер — менеджер розповість про умови акції та підбере авто." data-lead-btn="Взяти участь в акції">Взяти участь<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+        </div>
+        <div class="fin-promo__terms" data-reveal="120">
+          <h3>Умови акції</h3>
+          <p class="fin-promo__main"><Icon name="Info" size={18} />Головна умова — відсутність прострочених платежів по лізингу. Прострочкою вважається запізнення з оплатою більше ніж на день, якщо борг становить понад 100 грн.</p>
+          <ol class="numlist fin-promo__list">
+            <li><span>Якщо ви взяли авто в лізинг через нашого партнера — лізингову компанію Automoney, — кожні три місяці можете отримувати безкоштовне ТО на СТО партнерів «Автотитул». На кожне ТО виділяється <b>4 000 грн</b>.</span></li>
+            <li><span>Якщо ви платили вчасно три місяці й уже використали одне акційне ТО, наступне безкоштовне ТО отримаєте через три місяці. Якщо хоч раз запізнилися з оплатою — брати участь в акції не можна до повного погашення.</span></li>
+            <li><span>Якщо ви дев’ять місяців платили вчасно, але не приїжджали на ТО два рази поспіль, «пропущені» ТО не накопичуються: ви зможете зробити тільки одне ТО на суму 4 000 грн.</span></li>
+            <li><span>Після успішної оплати лізингу протягом року ви стаєте постійним клієнтом СТО «Автотитул» і отримуєте <b>знижку 15% назавжди</b>.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- CALCULATOR -->
+  <section class:list={['band', { 'band--gray': true }]} id="calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt">
+          <span class="kicker">Калькулятор {L ? 'лізингу' : 'кредиту'}</span>
+          <h2 id="calc-h">Розрахуйте щомісячний платіж</h2>
+          <p class="lead">Ще не обрали авто? Вкажіть суму й термін — менеджер запропонує найвигідніші варіанти під ваш бюджет.</p>
+        </div>
+      </div>
+      <div class="calc" data-fin-calc data-rate={rate} data-terms={JSON.stringify(terms)} data-kind={word}>
+        <div class="calc__in">
+          <div class="field">
+            <label for="fin-sum">Сума {L ? 'лізингу' : 'кредиту'}</label>
+            <div class="fin-sum">
+              <input class="input" id="fin-sum" type="text" inputmode="numeric" value="100 000" data-fin-sum-input autocomplete="off" />
+              <span>грн</span>
+            </div>
+            <input class="range" type="range" min="40000" max="1000000" step="5000" value="100000" aria-label="Сума, грн" data-fin-sum />
+            <div class="fin-ticks"><span>40 тис.</span><span>250 тис.</span><span>500 тис.</span><span>750 тис.</span><span>1 млн</span></div>
+          </div>
+          <div class="field">
+            <label for="fin-term">Термін</label>
+            <div class="fin-term-val"><b data-fin-term-label></b></div>
+            <input class="range" id="fin-term" type="range" min="0" max={terms.length - 1} step="1" value={terms.indexOf(defTerm)} data-fin-term aria-valuetext={`${defTerm} міс`} />
+            <div class="fin-ticks">{(L ? [1, 12, 24, 36, 48, 60] : terms).map((t) => <span>{t} міс</span>)}</div>
+          </div>
+        </div>
+        <div class="calc__out">
+          <div class="calc__total"><span>Щомісячний платіж, орієнтовно</span><b><span class="out-num" data-fin-month>—</span><small>грн/міс</small></b></div>
+          <dl class="calc__rows">
+            <div><dt>Сума {L ? 'лізингу' : 'кредиту'}</dt><dd data-fin-o-sum>—</dd></div>
+            <div><dt>Термін</dt><dd data-fin-o-term>—</dd></div>
+            <div><dt>Ставка {L ? 'в розрахунку' : ''}</dt><dd>{L ? '30% річних' : '19% річних'}</dd></div>
+          </dl>
+          <p class="calc__note">* Приклад розрахунку {L ? 'лізингу' : 'кредиту'} на авто з пробігом має виключно інформаційний характер і не є публічною офертою.{L && ' Ставка — від 29% річних; точні умови залежать від лізингової компанії та авто.'}</p>
+          <button class="btn btn--lg btn--block" type="button" data-lead data-fin-cta data-lead-img={u('/img/photo/kia-komis.webp')} data-lead-form={`${Word}: калькулятор`} data-lead-title={`Отримати пропозицію по ${L ? 'лізингу' : 'кредиту'}`} data-lead-sub="Менеджер перевірить розрахунок і запропонує варіанти під ваш бюджет." data-lead-btn="Отримати пропозицію">Отримати пропозицію<Icon name="ArrowRight" size={18} class="ico--go" /></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG TEASER -->
+  <section class="band" aria-labelledby="fin-cars-h">
+    <div class="wrap">
+      <div class="sh">
+        <div class="sh__txt">
+          <span class="kicker">Авто в наявності</span>
+          <h2 id="fin-cars-h">Будь-яке авто з каталогу — в {word}</h2>
+          <p class="lead">У наших автосалонах — широкий вибір вживаних авто будь-якої цінової категорії. Усі вони доступні для покупки в {word} у Хмельницькому та Вінниці.</p>
+        </div>
+        <a class="link" href={u('/catalog/')}>Перейти до каталогу<Icon name="ArrowRight" size={16} /></a>
+      </div>
+      <div class="cars fin-cars">{teaser.map((c) => <CarCard car={c} />)}</div>
+    </div>
+  </section>
+
+  <!-- ADVANTAGES + DOCS -->
+  <section class="band band--night" aria-labelledby="fin-adv-h">
+    <div class="wrap">
+      <dl class="fin-stats">
+        {stats.map((s) => <div data-reveal><dt>{s.l}</dt><dd>{s.v}</dd></div>)}
+      </dl>
+      <div class="fin-adv">
+        <div>
+          <span class="kicker">Чому {L ? 'лізинг' : 'кредит'} з Komis Auto</span>
+          <h2 id="fin-adv-h" style="margin-top:14px">Наші переваги</h2>
+          <ul class="fin-adv__list">
+            {adv.map((a, i) => <li data-reveal={String(i * 60)}><span class="feat__ic"><Icon name={a.i} size={22} /></span><span>{a.t}</span></li>)}
+          </ul>
+        </div>
+        <aside class="fin-docs" data-reveal="120">
+          <h3>Для оформлення {L ? 'лізингу' : 'кредиту'} потрібно</h3>
+          <ul class="checklist">{docs.map((d) => <li><Icon name="FileText" size={20} /><span>{d}</span></li>)}</ul>
+          {L ? <p class="fin-docs__note">Довідка про доходи не потрібна.</p> : <p class="fin-docs__note">Для ФОП — декларація про доходи за останні 2 роки (виписка по рахунках ФОП).</p>}
+          <button class="btn btn--block" type="button" data-lead data-lead-form={`${Word}: документи`} data-lead-title={`Оформити ${word}`} data-lead-sub="Менеджер підкаже, які документи підготувати саме у вашому випадку." data-lead-btn="Замовити консультацію">Замовити консультацію</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="band band--tight" aria-labelledby="fin-partners-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">{L ? 'Компанії-партнери' : 'Банки-партнери'}</span><h2 id="fin-partners-h" style="font-size:clamp(24px,2.6vw,34px)">{L ? 'Працюємо з провідними лізинговими компаніями' : 'Підбираємо умови в надійних банках України'}</h2></div></div>
+      <Logos items={logos} />
+    </div>
+  </section>
+
+  <!-- COMPARISON -->
+  <section class="band band--gray" aria-labelledby="fin-cmp-h">
+    <div class="wrap fin-cmp">
+      <div class="stack">
+        <span class="kicker">Порівняння</span>
+        <h2 id="fin-cmp-h">Чому {word} саме з Komis Auto?</h2>
+        {L ? (
+          <>
+            <p class="lead">Лізинг авто — це як оренда, але краще. Сучасний спосіб купівлі авто за допомогою фінансування з можливістю стати його власником.</p>
+            <p class="muted">Ви користуєтеся автомобілем, не сплачуючи одразу повну вартість: вносите мінімальний перший внесок і щомісячними платежами стаєте власником авто (Закон про лізинг, ст. 1, п. 2; умови прописано в договорі лізингу). Komis Auto супроводжує клієнта від вибору автомобіля до його видачі.</p>
+          </>
+        ) : (
+          <>
+            <p class="lead">Komis Auto разом з банками-партнерами одні з перших дали можливість купити вживане авто в кредит у Хмельницькому та Вінниці.</p>
+            <p class="muted">Кожен може підібрати вигідні умови кредитування на вживаний автомобіль або оформити кредит на авто з Європи. Кредитні програми поширюються і на юридичних осіб.</p>
+          </>
+        )}
+      </div>
+      <table class="cmp" data-reveal>
+        <thead><tr><th scope="col"><span class="sr-only">Умова</span></th><th scope="col" class="us">Komis Auto</th><th scope="col">Інші</th></tr></thead>
+        <tbody>
+          {cmp.map(([k, a, b]) => (
+            <tr><td>{k}</td><td class="us"><Icon name="CircleCheck" size={18} />{a}</td><td class="them"><Icon name="CircleMinus" size={18} />{b}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="band" aria-labelledby="fin-steps-h">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Як ми працюємо</span><h2 id="fin-steps-h">Від заявки до ключів — 5 кроків</h2></div></div>
+      <Steps items={steps} cols={5} />
+    </div>
+  </section>
+
+  <!-- TRADE-IN -->
+  <section class="band band--tight" aria-labelledby="fin-ti-h" style="padding-top:0">
+    <div class="wrap">
+      <div class="fin-ti" data-reveal>
+        <div class="fin-ti__txt">
+          <span class="kicker">Trade-In + {L ? 'лізинг' : 'кредит'}</span>
+          <h2 id="fin-ti-h">Обміняйте своє авто — платіть відсоток лише за різницю</h2>
+          <p>Оновіть власне авто на авто з нашого асортименту за програмою Trade-In + {word}.</p>
+          <div class="fin-ti__phones">
+            <a href={tel(phones.creditKhm)}><b>{phones.creditKhm}</b><span>Хмельницький</span></a>
+            <a href={tel(phones.creditVin)}><b>{phones.creditVin}</b><span>Вінниця</span></a>
+          </div>
+          <button class="btn btn--light" type="button" data-lead data-lead-form={`Trade-In + ${word}`} data-lead-title={`Trade-In + ${word}`} data-lead-sub="Оцінимо ваше авто і розрахуємо платіж за різницю." data-lead-btn="Замовити дзвінок">Замовити дзвінок</button>
+        </div>
+        <img src={u('/img/photo/trade-in.webp')} alt="Обмін авто за програмою Trade-In у Komis Auto" width="900" height="394" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <Reviews items={pick} title={`Відгуки клієнтів, які купили авто в ${word}`} />
+
+  <Faq items={faq}>
+    <p class="muted">Не знайшли відповідь? Зателефонуйте кредитному менеджеру:</p>
+    <p><a class="link" href={tel(phones.creditKhm)}>{phones.creditKhm}</a> <span class="muted">Хмельницький</span></p>
+    <p><a class="link" href={tel(phones.creditVin)}>{phones.creditVin}</a> <span class="muted">Вінниця</span></p>
+  </Faq>
+
+  <Cta
+    title={`Бажаєте придбати вживане авто в ${word}?`}
+    text={`Komis Auto пропонує ${L ? 'лізинг на вживані авто від різних компаній' : 'кредит на вживані авто від різних банків'}. Ми допомагаємо підібрати вигідні умови саме для вас.`}
+    form={`${Word}: фінальна форма`}
+    phones2={[{ p: phones.creditKhm, l: 'Хмельницький' }, { p: phones.creditVin, l: 'Вінниця' }]}
+  />
+
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .fin-promo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: start; background: var(--night); color: #fff; border-radius: var(--r-l); padding: clamp(24px, 4vw, 52px); position: relative; overflow: hidden; isolation: isolate; }
+  .fin-promo::before { content: ''; position: absolute; left: -80px; bottom: -60px; width: 300px; height: 200px; background: var(--red); clip-path: polygon(0 0, 70% 0, 100% 100%, 0 100%); opacity: .9; z-index: -1; }
+  .fin-promo__head > * + * { margin-top: 18px; }
+  .fin-promo__head h2 { font-size: clamp(28px, 3.2vw, 42px); }
+  .fin-promo__head .lead { color: var(--night-muted); }
+  .fin-promo__head .lead b { color: #fff; }
+  .fin-promo__logos { display: flex; gap: 12px; flex-wrap: wrap; }
+  .fin-promo__logos img { height: 44px; width: auto; background: #fff; border-radius: 8px; padding: 10px 14px; }
+  .fin-promo__terms { background: #fff; color: var(--ink); border-radius: var(--r); padding: clamp(20px, 3vw, 32px); }
+  .fin-promo__terms h3 { font-size: 20px; }
+  .fin-promo__main { display: flex; gap: 10px; margin-top: 12px; padding: 12px 14px; background: var(--red-50); color: var(--red-700); border-radius: var(--r-s); font-size: 14.5px; font-weight: 550; }
+  .fin-promo__main .ico { flex: none; margin-top: 2px; }
+  .fin-promo__list li { font: 400 15px/1.5 var(--body); align-items: start; padding: 14px 0; }
+  .fin-promo__list li::before { font-size: 18px; margin-top: 2px; }
+  .fin-promo__list li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .fin-sum { position: relative; }
+  .fin-sum .input { font: 800 24px/1 var(--display); padding-right: 56px; letter-spacing: -.01em; }
+  .fin-sum span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
+  .fin-ticks { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted-2); margin-top: -4px; }
+  .calc__total b > .out-num { font: inherit; color: #fff; }
+  .fin-term-val b { font: 800 24px/1.2 var(--display); }
+  .calc__in .field + .field { margin-top: 12px; }
+
+  .fin-cars { --cols: 4; }
+  @media (max-width: 1100px) { .fin-cars { --cols: 2; } }
+  @media (max-width: 640px) { .fin-cars { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(260px, 82%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; } .fin-cars > * { scroll-snap-align: start; } }
+
+  .fin-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 clamp(40px, 6vw, 72px); border-top: 1px solid var(--night-line); border-bottom: 1px solid var(--night-line); }
+  .fin-stats div { padding: clamp(18px, 2.4vw, 28px) clamp(12px, 2vw, 28px); display: flex; flex-direction: column-reverse; gap: 6px; border-left: 1px solid var(--night-line); }
+  .fin-stats div:first-child { border-left: 0; padding-left: 0; }
+  .fin-stats dd { margin: 0; font: 800 clamp(28px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; color: #fff; }
+  .fin-stats dt { color: var(--night-muted); font-size: 14.5px; }
+  .fin-adv { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .fin-adv__list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .fin-adv__list li { display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--night-line); font: 600 16.5px/1.4 var(--body); }
+  .fin-adv__list .feat__ic { flex: none; }
+  .fin-docs { background: #fff; color: var(--ink); border-radius: var(--r-l); padding: clamp(22px, 3vw, 32px); display: grid; gap: 18px; }
+  .fin-docs h3 { font-size: 21px; }
+  .fin-docs .checklist { padding: 0; margin: 0; }
+  .fin-docs .checklist li { font-weight: 600; }
+  .fin-docs__note { color: var(--muted); font-size: 14.5px; }
+
+  .fin-cmp { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .fin-cmp .cmp td:first-child { font-weight: 600; }
+
+  .fin-ti { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; background: var(--red); color: #fff; border-radius: var(--r-l); padding: clamp(24px, 4vw, 52px); overflow: hidden; }
+  .fin-ti__txt > * + * { margin-top: 16px; }
+  .fin-ti .kicker { color: #fff; }
+  .fin-ti .kicker::before { background: #fff; }
+  .fin-ti h2 { font-size: clamp(26px, 3vw, 38px); }
+  .fin-ti p { color: rgba(255, 255, 255, .88); }
+  .fin-ti__phones { display: flex; gap: 28px; flex-wrap: wrap; }
+  .fin-ti__phones a { text-decoration: none; color: #fff; }
+  .fin-ti__phones b { display: block; font: 800 clamp(20px, 2vw, 26px)/1.1 var(--display); }
+  .fin-ti__phones span { font-size: 13.5px; color: rgba(255, 255, 255, .8); }
+  .fin-ti__phones a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+  .fin-ti img { width: 100%; height: auto; }
+
+  @media (max-width: 960px) {
+    .fin-promo, .fin-adv, .fin-cmp, .fin-ti { grid-template-columns: minmax(0, 1fr); }
+    .fin-stats { grid-template-columns: 1fr 1fr; }
+    .fin-stats div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .fin-stats div:nth-child(-n + 2) { border-bottom: 1px solid var(--night-line); }
+  }
+  @media (max-width: 640px) {
+    .fin-adv__list { grid-template-columns: 1fr; }
+    .fin-stats div { padding-inline: 0 12px; }
+    .fin-stats div:nth-child(even) { padding-left: 14px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fin-calc]').forEach((box) => {
+    const rate = Number(box.dataset.rate);
+    const terms: number[] = JSON.parse(box.dataset.terms!);
+    const sumR = box.querySelector<HTMLInputElement>('[data-fin-sum]')!;
+    const sumI = box.querySelector<HTMLInputElement>('[data-fin-sum-input]')!;
+    const termR = box.querySelector<HTMLInputElement>('[data-fin-term]')!;
+    const cta = box.querySelector<HTMLElement>('[data-fin-cta]')!;
+    const $ = (s: string) => box.querySelector<HTMLElement>(s)!;
+    const fmt = (n: number) => n.toLocaleString('uk-UA').replace(/\s/g, ' ');
+    const termTxt = (n: number) => {
+      if (n < 12) return `${n} міс`;
+      const y = n / 12;
+      const yt = Number.isInteger(y) ? `${y} ${y === 1 ? 'рік' : y < 5 ? 'роки' : 'років'}` : `${String(y).replace('.', ',')} року`;
+      return `${yt} (${n} міс)`;
+    };
+    const MIN = 40000, MAX = 1000000;
+    const clamp = (v: number) => Math.min(MAX, Math.max(MIN, v));
+    function calc() {
+      const S = clamp(Number(sumR.value));
+      const n = terms[Number(termR.value)];
+      const m = Math.round((S + (S * rate) / 12 * n) / n);
+      $('[data-fin-month]').textContent = fmt(m);
+      $('[data-fin-o-sum]').textContent = fmt(S) + ' грн';
+      $('[data-fin-o-term]').textContent = termTxt(n);
+      $('[data-fin-term-label]').textContent = termTxt(n);
+      termR.setAttribute('aria-valuetext', termTxt(n));
+      sumR.style.setProperty('--p', String(((S - MIN) / (MAX - MIN)) * 100));
+      cta.dataset.leadCar = `${box.dataset.kind[0].toUpperCase() + box.dataset.kind.slice(1)}: ${fmt(S)} грн на ${termTxt(n)}`;
+      cta.dataset.leadMeta = `≈ ${fmt(m)} грн/міс (орієнтовно)`;
+    }
+    sumR.addEventListener('input', () => { sumI.value = fmt(Number(sumR.value)); calc(); });
+    sumI.addEventListener('input', () => {
+      const v = Number(sumI.value.replace(/\D/g, ''));
+      if (v >= MIN && v <= MAX) { sumR.value = String(v); calc(); }
+    });
+    sumI.addEventListener('change', () => {
+      const v = clamp(Number(sumI.value.replace(/\D/g, '')) || MIN);
+      sumR.value = String(v); sumI.value = fmt(v); calc();
+    });
+    termR.addEventListener('input', calc);
+    calc();
+  });
+</script>

@@ -32,6 +32,7 @@ npm run preview    # перегляд зібраного сайту
   "name": "Іван",
   "phone": "+380 67 123 45 67",
   "car": "Nissan Pathfinder, 2006",
+  "details": "$7 999 · Хмельницький",
   "page": "https://www.komis.com.ua/catalog/nissan-pathfinder/",
   "page_title": "Nissan Pathfinder, 2006 — $7 999, Хмельницький — Komis Auto",
   "sent_at": "10.12.2026, 12:00:00",

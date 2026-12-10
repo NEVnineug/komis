@@ -16,6 +16,7 @@ const isActive = (href?: string) => !!href && href !== '/' && path.startsWith(hr
       ))}
     </div>
     <div class="topbar__r">
+      <a class="topbar__item topbar__phone" href={tel(phones.main)}><Icon name="Phone" size={15} />{phones.main}</a>
       <span class="topbar__item"><Icon name="Clock" size={15} />{hours.map((h) => `${h.days} ${h.time}`).join(', ')}</span>
       <a class="topbar__item" href={`mailto:${company.email}`}><Icon name="Mail" size={15} />{company.email}</a>
     </div>

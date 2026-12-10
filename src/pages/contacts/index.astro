@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Branches from '../../components/Branches.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { company, phones, hours, messengers, socials, tel } from '../../config';
+import { u } from '../../lib/util';
+
+const dirs = [
+  { t: 'Пригін авто з Європи, підбір, викуп', p: phones.main, href: '/from-eu/' },
+  { t: 'Пригін авто зі США', p: phones.usa, href: '/from-usa/' },
+  { t: 'Продаж авто з майданчика', p: phones.sales, href: '/sales/' },
+  { t: 'Кредит і Trade-In — Хмельницький', p: phones.creditKhm, href: '/credit/' },
+  { t: 'Кредит і Trade-In — Вінниця', p: phones.creditVin, href: '/credit/' },
+  { t: 'Договір купівлі-продажу — Хмельницький', p: phones.contractKhm, href: '/dogovir-kupivli-prodazhu-khmelnytskyi/' },
+  { t: 'Договір купівлі-продажу — Вінниця', p: phones.contractVin, href: '/dogovir-kupivli-prodazhu-vinnicja/' },
+  { t: 'Евакуатор і перевезення по Україні', p: phones.transport, href: '/transportation/' },
+];
+---
+<Base title="Контакти" description={`Контакти Komis Auto: ${company.phone}, ${company.email}. Автосалони у Хмельницькому (Вінницьке шосе, 23) та Вінниці (Барське шосе, 32). Графік роботи, телефони відділів, месенджери.`}>
+  <section class="ct-head">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Контакти' }]} />
+      <div class="ct-grid">
+        <div class="stack-l">
+          <div class="stack">
+            <h1>Контакти</h1>
+            <p class="lead">Телефонуйте, пишіть у месенджери або приїжджайте в автосалони у Хмельницькому та Вінниці.</p>
+          </div>
+          <div class="ct-main">
+            <a class="ct-main__phone" href={tel(company.phone)}><span>Єдиний номер</span><b>{company.phone}</b></a>
+            <div class="ct-main__row">
+              <div><span>Email</span><a href={`mailto:${company.email}`}>{company.email}</a></div>
+              <div><span>Графік роботи</span>{hours.map((h) => <p>{h.days}: <b>{h.time}</b></p>)}</div>
+            </div>
+            <div class="btn-row">
+              <a class="msg msg--viber" href={messengers.viber}><Icon name="Viber" size={20} />Viber</a>
+              <a class="msg msg--tg" href={messengers.telegram} target="_blank" rel="noopener"><Icon name="Telegram" size={20} />Telegram</a>
+              <a class="msg msg--wa" href={messengers.whatsapp} target="_blank" rel="noopener"><Icon name="WhatsApp" size={20} />WhatsApp</a>
+            </div>
+          </div>
+        </div>
+        <div class="lead-card" id="form">
+          <h3>Залишились питання?</h3>
+          <p class="lead-card__sub">Напишіть нам або замовте дзвінок — відповімо у робочі години.</p>
+          <LeadForm form="Контакти: зворотний зв’язок" button="Надіслати" extras={[{ name: 'message', label: 'Ваше повідомлення', type: 'textarea', placeholder: 'Що вас цікавить?' }]} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--tight">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Телефони відділів</span><h2>Зателефонуйте напряму потрібному фахівцю</h2></div></div>
+      <ul class="ct-dirs">
+        {dirs.map((d) => (
+          <li>
+            <a class="ct-dirs__t" href={u(d.href)}>{d.t}</a>
+            <a class="ct-dirs__p" href={tel(d.p)}><Icon name="Phone" size={16} />{d.p}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Branches gray title="Наші автосалони" />
+
+  <section class="band band--tight">
+    <div class="wrap ct-soc">
+      <div><span class="kicker">Ми в соцмережах</span><h2 style="font-size:clamp(22px,2.4vw,30px);margin-top:10px">Нові надходження та відгуки щодня</h2></div>
+      <div class="btn-row">
+        {socials.map((s) => <a class="btn btn--ghost" href={s.url} target="_blank" rel="noopener"><Icon name={s.icon} size={18} />{s.name}</a>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .ct-head { background: var(--bg-2); padding: 20px 0 clamp(40px, 6vw, 72px); }
+  .ct-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; margin-top: 24px; }
+  .ct-head h1 { font-size: clamp(36px, 4.6vw, 60px); }
+  .ct-main { display: grid; gap: 24px; }
+  .ct-main__phone { text-decoration: none; display: grid; gap: 6px; }
+  .ct-main__phone span, .ct-main__row span { color: var(--muted); font-size: 14px; }
+  .ct-main__phone b { font: 800 clamp(34px, 4.4vw, 54px)/1 var(--display); letter-spacing: -.03em; transition: color .2s; }
+  .ct-main__phone:hover b { color: var(--red); }
+  .ct-main__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-block: 20px; border-block: 1px solid var(--line-2); }
+  .ct-main__row div { display: grid; gap: 4px; align-content: start; }
+  .ct-main__row a { font-weight: 650; word-break: break-all; }
+  .ct-dirs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  .ct-dirs li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .ct-dirs__t { text-decoration: none; font-weight: 550; }
+  .ct-dirs__t:hover { color: var(--red); }
+  .ct-dirs__p { display: inline-flex; align-items: center; gap: 8px; font: 700 17px/1 var(--display); text-decoration: none; white-space: nowrap; }
+  .ct-dirs__p .ico { color: var(--red); }
+  .ct-soc { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .ct-grid, .ct-dirs { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .ct-main__row { grid-template-columns: 1fr; } .ct-dirs li { flex-direction: column; align-items: flex-start; gap: 6px; } }
+</style>

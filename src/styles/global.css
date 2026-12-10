@@ -217,7 +217,7 @@ form.is-sent { display: none; }
 .hdr .wrap { display: flex; align-items: center; gap: 20px; height: var(--header-h); }
 .logo { display: block; flex: none; }
 .logo img { height: 26px; width: auto; }
-.nav { display: flex; align-items: center; gap: 2px; margin-left: 6px; }
+.nav { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
 .nav__item { position: relative; }
 .nav__btn { display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-s); font: 600 14.5px/1 var(--body); color: var(--ink); text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
 .nav__btn:hover, .nav__item.is-open > .nav__btn { background: var(--bg-2); }
@@ -459,6 +459,8 @@ a.feat:hover h3 { color: var(--red); }
 .track-nav { display: flex; gap: 8px; }
 .track-nav button { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line-2); background: #fff; display: grid; place-items: center; transition: background .2s, border-color .2s, color .2s; }
 .track-nav button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.band--night .track-nav button { background: transparent; border-color: var(--night-line); color: #fff; }
+.band--night .track-nav button:hover { background: #fff; border-color: #fff; color: var(--ink); }
 
 /* video (lite youtube) */
 .yt { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-l); overflow: hidden; background: #000; cursor: pointer; border: 0; padding: 0; width: 100%; display: block; }

@@ -297,7 +297,8 @@ const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], 
   .intent .seg { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .intent .seg button { padding: 11px 8px; font-size: 14.5px; }
   .intent__panel { padding: 16px 8px 8px; }
-  .intent__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+  .intent__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+  .intent__row .btn { grid-column: 1 / -1; }
   .intent .lead-form { margin-top: 0; }
   .intent .lead-form .row2 { grid-template-columns: 1fr 1fr; }
   .hero__media { position: relative; min-height: 520px; }
@@ -318,7 +319,7 @@ const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], 
   .hero__stats dt { color: var(--night-muted); font-size: 14px; }
   .hero__stats dd { margin: 0; font: 800 clamp(28px, 3.4vw, 44px)/1 var(--display); letter-spacing: -.03em; }
   .hero__stats dd small { font-size: .45em; letter-spacing: 0; color: var(--night-muted); font-weight: 600; }
-  @media (max-width: 1100px) { .intent__row { grid-template-columns: 1fr 1fr; } .intent__row .btn { grid-column: span 2; } }
+  @media (max-width: 1100px) { .intent__row { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 960px) {
     .hero { background: #fff; }
     .hero__grid { grid-template-columns: minmax(0, 1fr); }

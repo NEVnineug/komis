@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Awards from '../../components/Awards.astro';
+import Branches from '../../components/Branches.astro';
+import Cta from '../../components/Cta.astro';
+import { company } from '../../config';
+import { u, cars } from '../../lib/util';
+
+const directions = [
+  { t: 'Авто в наявності', d: `${cars.length} перевірених авто на майданчиках у Хмельницькому та Вінниці.`, href: '/catalog/', ic: 'CarFront' },
+  { t: 'Пригін з Європи та США', d: 'Підбір на аукціонах, доставка, розмитнення й сертифікація під ключ.', href: '/from-eu/', ic: 'Ship' },
+  { t: 'Викуп і Trade-In', d: 'Викуп авто в день звернення або обмін на авто з доплатою.', href: '/buyback/', ic: 'Repeat' },
+  { t: 'Комісійний продаж', d: 'Продамо ваше авто на охоронюваному майданчику.', href: '/commission/', ic: 'Store' },
+  { t: 'Кредит і лізинг', d: 'Кредит від 19% річних, лізинг без довідки про доходи.', href: '/credit/', ic: 'Landmark' },
+  { t: 'Розмитнення та брокер', d: 'Митний брокер, калькулятор розмитнення, сертифікація.', href: '/customs/', ic: 'FileCheck2' },
+  { t: 'Перевезення авто', d: 'Евакуатор і автовоз по Україні та Європі.', href: '/transportation-from-europe/', ic: 'Truck' },
+  { t: 'Договір купівлі-продажу', d: 'Оформлення в автосалоні у Хмельницькому та Вінниці.', href: '/dogovir-kupivli-prodazhu-khmelnytskyi/', ic: 'FileSignature' },
+];
+---
+<Base title="Про компанію" description="Komis Auto — пригін авто з США та Європи, продаж, викуп і підбір авто в Україні. 10 років на ринку, автосалони у Хмельницькому та Вінниці, переможець «Народний бренд» 2021–2024.">
+  <section class="ab-hero">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Про нас' }]} />
+      <div class="ab-hero__grid">
+        <div class="stack">
+          <span class="kicker">Про Komis Auto</span>
+          <h1>Підберемо вам авто в Європі, США чи Україні</h1>
+          <p class="lead">Komis Auto — компанія з Хмельницького, що надає послуги з пригону авто з США та Європи, викупу та підбору авто в Україні. Сьогодні в нас два автосалони: у Хмельницькому та Вінниці.</p>
+          <div class="btn-row">
+            <a class="btn" href={u('/catalog/')}>Авто в наявності<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+            <button class="btn btn--ghost" type="button" data-lead data-lead-form="Про нас: консультація" data-lead-title="Допоможемо з вибором авто" data-lead-btn="Отримати консультацію">Отримати консультацію</button>
+          </div>
+        </div>
+        <div class="photo photo--cut ab-hero__ph">
+          <img src={u('/img/photo/team-vinnytsia.webp')} alt="Команда Komis Auto біля автосалону у Вінниці" width="960" height="640" fetchpriority="high" />
+        </div>
+      </div>
+      <dl class="ab-stats">
+        {company.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}{s.unit && <small> {s.unit}</small>}</dd></div>)}
+        <div><dt>автосалони</dt><dd>2 <small>міста</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split split--wide-l" style="align-items:start">
+      <div class="prose">
+        <h2 style="margin-top:0">Авто з Америки чи з Європи?</h2>
+        <p>Багато хто запитує: «Який автомобіль краще замовити — з Америки чи з Європи?» Однозначної відповіді немає. Якщо розглядати свіжіші автомобілі, у пріоритеті буде покупка авто з США. Якщо ж ідеться про автомобілі старших років, найімовірніше, краще розглянути авто з Європи.</p>
+        <p>Якщо вас не влаштує авто в наявності, ми офіційно підберемо на аукціонах авто під ваші параметри і вартість, доставимо і документально супроводимо на всіх етапах.</p>
+        <h2>Як ми працюємо</h2>
+        <p>Ми давно працюємо на цьому ринку, і процедура виконання замовлення в нас доведена до автоматизму. Доручати покупку авто варто довіреній, професійній компанії: до покупки кожного автомобіля ми ставимося сумлінно, і в процесі підбору та пошуку все максимально відкрито й чесно.</p>
+        <p>Купуючи автомобіль з командою професіоналів, ви економите гроші, нерви і час. Будемо раді здійснити вашу мрію.</p>
+      </div>
+      <aside class="ab-pick">
+        <a href={u('/from-usa/')} class="ab-pick__i">
+          <span class="dot dot--us"></span>
+          <div><b>Свіжіші авто</b><span>У пріоритеті — пригін зі США</span></div>
+          <Icon name="ArrowRight" size={18} />
+        </a>
+        <a href={u('/from-eu/')} class="ab-pick__i">
+          <span class="dot dot--eu"></span>
+          <div><b>Авто старших років</b><span>Краще розглянути Європу</span></div>
+          <Icon name="ArrowRight" size={18} />
+        </a>
+        <a href={u('/electrocars/')} class="ab-pick__i">
+          <span class="dot" style="color:#1a9a4b"></span>
+          <div><b>Електромобілі</b><span>Пригін електрокарів з Європи</span></div>
+          <Icon name="ArrowRight" size={18} />
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="band band--gray">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Напрями</span><h2>Усе для покупки та продажу авто</h2></div></div>
+      <div class="ab-dir">
+        {directions.map((d, i) => (
+          <a class="ab-dir__i" href={u(d.href)} data-reveal={String((i % 4) * 60)}>
+            <span class="feat__ic"><Icon name={d.ic} size={22} /></span>
+            <h3>{d.t}</h3>
+            <p>{d.d}</p>
+            <span class="ab-dir__go"><Icon name="ArrowUpRight" size={18} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Awards />
+
+  <Cta title="Потрібна допомога у виборі авто?" text="Зателефонуйте нам або залиште номер — менеджер передзвонить і підкаже найкращий варіант." form="Про нас: CTA" />
+  <Branches gray />
+</Base>
+
+<style is:global>
+  .ab-hero { padding: 20px 0 0; background: linear-gradient(var(--bg-2), var(--bg-2)) top / 100% 70% no-repeat; }
+  .ab-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: 24px; }
+  .ab-hero h1 { font-size: clamp(34px, 4.4vw, 58px); }
+  .ab-hero__ph { aspect-ratio: 3 / 2; box-shadow: var(--shadow-3); }
+  .ab-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: clamp(32px, 5vw, 56px) 0 0; background: var(--night); color: #fff; border-radius: var(--r-l); overflow: hidden; }
+  .ab-stats div { padding: clamp(18px, 2.6vw, 30px); display: flex; flex-direction: column-reverse; gap: 6px; }
+  .ab-stats div + div { border-left: 1px solid var(--night-line); }
+  .ab-stats dd { margin: 0; font: 800 clamp(30px, 3.6vw, 46px)/1 var(--display); letter-spacing: -.03em; }
+  .ab-stats dd small { font-size: .45em; color: var(--night-muted); letter-spacing: 0; }
+  .ab-stats dt { color: var(--night-muted); font-size: 14.5px; }
+  .ab-pick { display: grid; gap: 10px; position: sticky; top: calc(var(--header-h) + 24px); }
+  .ab-pick__i { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r-m); text-decoration: none; transition: border-color .2s, box-shadow .2s; background: #fff; }
+  .ab-pick__i:hover { border-color: var(--ink); box-shadow: var(--shadow-1); }
+  .ab-pick__i .dot { width: 12px; height: 12px; }
+  .ab-pick__i div { flex: 1; }
+  .ab-pick__i b { display: block; font: 700 17px/1.2 var(--display); }
+  .ab-pick__i span:not(.dot) { color: var(--muted); font-size: 14.5px; }
+  .ab-dir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .ab-dir__i { position: relative; display: grid; gap: 10px; align-content: start; padding: 24px; background: #fff; border-radius: var(--r-l); text-decoration: none; border: 1px solid transparent; transition: border-color .2s, transform .25s var(--ease); }
+  .ab-dir__i:hover { border-color: var(--ink); transform: translateY(-2px); }
+  .ab-dir__i h3 { font-size: 18px; margin-top: 6px; }
+  .ab-dir__i p { color: var(--muted); font-size: 14.5px; }
+  .ab-dir__go { position: absolute; right: 18px; top: 22px; color: var(--muted-2); transition: color .2s; }
+  .ab-dir__i:hover .ab-dir__go { color: var(--red); }
+  @media (max-width: 1024px) { .ab-dir { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ab-pick { position: static; } }
+  @media (max-width: 760px) {
+    .ab-hero__grid { grid-template-columns: 1fr; }
+    .ab-stats { grid-template-columns: 1fr 1fr; }
+    .ab-stats div:nth-child(3) { border-left: 0; }
+    .ab-stats div:nth-child(n + 3) { border-top: 1px solid var(--night-line); }
+  }
+  @media (max-width: 520px) { .ab-dir { grid-template-columns: 1fr; } }
+</style>

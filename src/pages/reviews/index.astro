@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import YouTube from '../../components/YouTube.astro';
+import Cta from '../../components/Cta.astro';
+import { reviews, videos, allReviews } from '../../data/reviews';
+import { initials, u } from '../../lib/util';
+
+const groups = [
+  { key: 'credit', label: 'Кредит', href: '/credit/' },
+  { key: 'leasing', label: 'Лізинг', href: '/leasing/' },
+  { key: 'customs', label: 'Розмитнення', href: '/customs/' },
+  { key: 'buybackEu', label: 'Викуп авто в Європі', href: '/buybackeurope/' },
+  { key: 'transportEu', label: 'Перевезення з Європи', href: '/transportation-from-europe/' },
+  { key: 'evacuation', label: 'Евакуація до Європи', href: '/evacuation/' },
+  { key: 'transportUa', label: 'Перевезення по Україні', href: '/transportation/' },
+].filter((g) => reviews[g.key]?.length);
+---
+<Base title="Відгуки клієнтів" description="Відео- та текстові відгуки клієнтів Komis Auto: пригін авто з США та Європи, Trade-In, кредит, лізинг, розмитнення, перевезення авто.">
+  <section class="rv-head">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Відгуки' }]} />
+      <div class="rv-head__row">
+        <div class="stack">
+          <h1>Відгуки клієнтів</h1>
+          <p class="lead">Клієнти розповідають про пригін авто, обмін за Trade-In, кредит і лізинг — на відео та своїми словами.</p>
+        </div>
+        <nav class="rv-tabs" aria-label="Розділи відгуків">
+          <a href="#video"><Icon name="PlayCircle" size={18} />Відео · {videos.length}</a>
+          {groups.map((g) => <a href={`#r-${g.key}`}>{g.label} · {reviews[g.key].length}</a>)}
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="video">
+    <div class="wrap">
+      <div class="sh"><div class="sh__txt"><span class="kicker">Відео</span><h2>Відеовідгуки</h2></div>
+        <a class="link" href="https://www.youtube.com/channel/UCl6KBSE7oYij8ETcfWU4dPg" target="_blank" rel="noopener">YouTube-канал Komis Auto<Icon name="ArrowUpRight" size={16} /></a></div>
+      <div class="rv-videos">
+        {videos.map((v, i) => <div class:list={['rv-video', { 'rv-video--big': i === 0 }]} data-reveal={String(i * 60)}><YouTube id={v.id} title={v.title} /><p>{v.title}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--gray">
+    <div class="wrap stack-l">
+      <div class="sh" style="margin-bottom:0"><div class="sh__txt"><span class="kicker">Текстові відгуки</span><h2>{allReviews.length} відгуків про наші послуги</h2></div></div>
+      {groups.map((g) => (
+        <div class="rv-group" id={`r-${g.key}`}>
+          <div class="rv-group__h"><h3>{g.label}</h3><a class="link" href={u(g.href)}>Про послугу<Icon name="ArrowRight" size={16} /></a></div>
+          <div class="rv-grid">
+            {reviews[g.key].map((r) => (
+              <figure class="rev">
+                <Icon name="Quote" size={28} class="rev__q" />
+                {r.title && <h3>{r.title}</h3>}
+                <blockquote style="margin:0"><p>{r.text}</p></blockquote>
+                <figcaption class="rev__who"><span class="rev__av">{initials(r.name)}</span><span><b>{r.name}</b><span>{r.topic}</span></span></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Cta title="Станьте наступним задоволеним клієнтом" text="Розкажіть, яке авто шукаєте, — підберемо в наявності або пригонимо під замовлення." form="Відгуки: CTA" />
+</Base>
+
+<style is:global>
+  .rv-head { background: var(--bg-2); padding: 20px 0 32px; }
+  .rv-head__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; margin-top: 18px; }
+  .rv-head h1 { font-size: clamp(34px, 4.4vw, 56px); }
+  .rv-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .rv-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 99px; background: #fff; text-decoration: none; font: 600 14px/1 var(--body); border: 1px solid var(--line); transition: border-color .2s; }
+  .rv-tabs a:hover { border-color: var(--ink); }
+  .rv-videos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .rv-video--big { grid-column: span 2; grid-row: span 2; }
+  .rv-video p { margin-top: 10px; font-weight: 600; font-size: 15px; }
+  .rv-group__h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
+  .rv-group__h h3 { font-size: 22px; }
+  .rv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 1200px) { .rv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rv-grid .rev { margin: 0; width: auto; }
+  @media (max-width: 1024px) { .rv-head__row { grid-template-columns: 1fr; } .rv-tabs { justify-content: flex-start; } .rv-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .rv-videos { grid-template-columns: 1fr; } .rv-video--big { grid-column: auto; grid-row: auto; } .rv-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Plate from '../components/Plate.astro';
+import { u } from '../lib/util';
+import { company, tel } from '../config';
+const links = [
+  { t: 'Авто в наявності', href: '/catalog/' },
+  { t: 'Авто з Європи', href: '/from-eu/' },
+  { t: 'Авто з США', href: '/from-usa/' },
+  { t: 'Викуп і Trade-In', href: '/buyback/' },
+  { t: 'Кредит', href: '/credit/' },
+  { t: 'Контакти', href: '/contacts/' },
+];
+---
+<Base title="Сторінку не знайдено" description="Сторінку не знайдено. Перейдіть до каталогу авто або зв’яжіться з Komis Auto." noindex>
+  <section class="band nf">
+    <div class="wrap nf__in">
+      <Plate class="nf__plate">ПОМИЛКА 404</Plate>
+      <h1>Такої сторінки немає</h1>
+      <p class="lead">Можливо, посилання застаріло або авто вже продане. Подивіться актуальні пропозиції або зателефонуйте — допоможемо знайти потрібне.</p>
+      <div class="btn-row" style="justify-content:center">
+        <a class="btn btn--lg" href={u('/catalog/')}>До каталогу авто<Icon name="ArrowRight" size={18} class="ico--go" /></a>
+        <a class="btn btn--ghost btn--lg" href={tel(company.phone)}><Icon name="Phone" size={18} />{company.phone}</a>
+      </div>
+      <nav class="nf__links" aria-label="Популярні розділи">{links.map((l) => <a class="link" href={u(l.href)}>{l.t}</a>)}</nav>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .nf { min-height: 60vh; display: grid; place-items: center; }
+  .nf__in { text-align: center; display: grid; gap: 20px; justify-items: center; max-width: 720px; }
+  .nf h1 { font-size: clamp(32px, 4vw, 52px); }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 14px 24px; justify-content: center; margin-top: 12px; }
+</style>

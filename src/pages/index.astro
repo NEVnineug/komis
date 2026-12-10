@@ -58,7 +58,7 @@ const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], 
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__txt">
-        <span class="plate hero__plate"><span class="plate__k"><KMark size={14} /></span><span class="plate__t"><b>{total}</b> авто в наявності · Хмельницький і Вінниця</span></span>
+        <span class="plate hero__plate"><span class="plate__k"><KMark size={14} /></span><span class="plate__t"><b>{total}</b> авто в наявності<span class="hero__plate-x"> · Хмельницький і Вінниця</span></span></span>
         <h1>Авто з Європи та США — <span class="hero__u">під ключ</span></h1>
         <p class="lead">Пригонимо авто під ваш бюджет, продамо з нашого майданчика, викупимо чи обміняємо ваше старе. Кредит і лізинг — на місці.</p>
 
@@ -323,7 +323,7 @@ const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], 
   @media (max-width: 960px) {
     .hero { background: #fff; }
     .hero__grid { grid-template-columns: minmax(0, 1fr); }
-    .hero__media { min-height: 0; aspect-ratio: 16 / 10; order: -1; margin-inline: calc(var(--gutter) * -1); }
+    .hero__media { min-height: 0; aspect-ratio: 16 / 7; max-height: 340px; order: -1; margin-inline: calc(var(--gutter) * -1); }
     .hero__photo { inset: 0; border-radius: 0; clip-path: none; }
     .hero__float--award { display: none; }
     .hero__float--sale { left: var(--gutter); bottom: 16px; }
@@ -337,6 +337,8 @@ const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], 
     .intent__row { grid-template-columns: 1fr; }
     .intent__row .btn { grid-column: auto; }
     .intent .lead-form .row2 { grid-template-columns: 1fr; }
+    .hero__media { aspect-ratio: 16 / 10; }
+    .hero__plate-x { display: none; }
   }
 
   .svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
@@ -349,8 +351,8 @@ const homeReviews = [reviews.credit[3], reviews.customs[0], reviews.leasing[4], 
   .svc__i:hover .svc__ic { background: var(--red); color: #fff; }
   .svc__i:hover .svc__d { color: var(--night-muted); }
   .svc__i:hover .svc__go { color: #fff; transform: translate(3px, -3px); }
-  @media (max-width: 960px) { .svc { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 600px) { .svc { grid-template-columns: 1fr; } .svc__i { padding: 20px 48px 20px 18px; } }
+  @media (max-width: 960px) { .svc { grid-template-columns: 1fr 1fr; } .svc > :last-child:nth-child(odd) { grid-column: span 2; } }
+  @media (max-width: 600px) { .svc { grid-template-columns: 1fr; } .svc > :last-child:nth-child(odd) { grid-column: auto; } .svc__i { padding: 20px 48px 20px 18px; } }
 
   .quick-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 28px; }
   .quick-links a.tag { text-decoration: none; padding: 9px 14px; font-size: 14px; border: 1px solid transparent; transition: border-color .2s, background .2s; }
